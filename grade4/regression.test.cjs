@@ -63,6 +63,7 @@ const expected={
  'math-place-thousands':'6','math-multiply-327-24':'7,848','math-divide-945-7':'135',
  'math-add-fractions-eighths':'5/8','math-add-decimals':'3.75','math-rectangle-area':'60 平方公分',
  'math-straight-angle':'180°','math-elapsed-time':'1 小時 25 分','math-km-m':'3250','math-candy-groups':'9',
+ 'math-add-fractions-fifths':'4/5','math-add-fractions-sevenths':'5/7',
  'science-light-variable':'照到的光量','science-condensation':'凝結','science-magnet-iron':'鐵釘',
  'science-sound-vibration':'物體振動','science-shadow':'影子','science-leaf-observation':'畫出葉脈並寫下觀察',
  'science-insect-legs':'6','science-sugar-dissolve':'糖仍在水中',
@@ -74,7 +75,7 @@ const expected={
  'life-plan':'列清單並安排時間','life-teamwork':'輪流說明再找共同方案','life-responsibility':'承認並想辦法修正',
  'health-warmup':'讓身體逐漸準備好','health-handwash':'用肥皂洗手','health-fairplay':'尊重裁判並冷靜溝通'
 };
-test('46 stable unique IDs, each keyed answer, 4 unique options and nonempty explanation',()=>{
+test('48 stable unique IDs, each keyed answer, 4 unique options and nonempty explanation',()=>{
   const a=app(), bank=a.inspect('BANK'), seen=new Set();
   for(const [subject,{q}] of Object.entries(bank)){
     a.select(subject);
@@ -93,7 +94,7 @@ test('46 stable unique IDs, each keyed answer, 4 unique options and nonempty exp
     else assert.equal(a.get('next').disabled,true);
   }
   assert.deepEqual([...seen].sort(),Object.keys(expected).sort());
-  assert.equal(a.saved().attempts,46);assert.equal(a.saved().correct,46);
+  assert.equal(a.saved().attempts,48);assert.equal(a.saved().correct,48);
   assert.equal(a.get('accuracy').textContent,'100%');
 });
 test('wrong-answer review persists after reload, insertion and order reversal; success removes only same ID',()=>{
@@ -164,4 +165,79 @@ test('storage denial does not prevent answering',()=>{
   const a=app(storage(),script,true,true);a.answer('It is seven thirty.');
   assert.match(a.get('feedback').textContent,/答對了/);assert.equal(a.get('attempts').textContent,1);
 });
-console.log('8 regression groups passed (VM/mock only; not browser rendering).');
+function submitFraction(a,n,d){
+  a.get('fractionNumerator').value=String(n);a.get('fractionDenominator').value=String(d);
+  assert.equal(typeof a.get('fractionForm').onsubmit,'function');
+  let prevented=false;
+  a.get('fractionForm').onsubmit({preventDefault(){prevented=true}});
+  assert.equal(prevented,true);
+}
+test('fraction unit shows a distinct teaching example before numeric practice without logging an attempt',()=>{
+  const a=app();a.select('數學');
+  assert.equal(a.get('unitNav').hidden,false);a.get('fractionUnit').click();
+  assert.equal(a.get('fractionLesson').hidden,false);assert.equal(a.get('exercise').hidden,true);
+  assert.equal(a.get('fractionForm').hidden,true);assert.equal(a.get('attempts').textContent,0);
+  assert.match(html,/示範：2\/6 \+ 3\/6 = \?/);
+  assert.match(html,/= 5\/6/);
+  a.get('beginFraction').click();
+  assert.equal(a.get('fractionLesson').hidden,true);assert.equal(a.get('exercise').hidden,false);
+  assert.equal(a.get('fractionForm').hidden,false);assert.equal(a.get('options').children.length,0);
+  assert.equal(a.get('question').textContent,'3/8 + 2/8 = ?');assert.equal(a.get('position').textContent,'第 1 / 3 題');
+  assert.equal(a.get('attempts').textContent,0);assert.equal(a.get('next').disabled,true);
+});
+test('numeric input validates without counting invalid values, explains wrong denominator and prevents duplicate submissions',()=>{
+  const a=app();a.select('數學');a.get('fractionUnit').click();a.get('beginFraction').click();
+  for(const [n,d] of [['',8],['a',8],[5,0],['2.5',8],[-5,8]]){
+    submitFraction(a,n,d);assert.match(a.get('feedback').textContent,/尚未計入答題次數/);
+    assert.equal(a.get('next').disabled,true);assert.equal(a.get('attempts').textContent,0);
+  }
+  submitFraction(a,5,16);
+  assert.match(a.get('feedback').textContent,/分母不能相加/);
+  assert.match(a.get('feedback').textContent,/答案是 5\/8/);
+  assert.equal(a.saved().attempts,1);assert.equal(a.saved().correct,0);
+  assert.equal(a.saved().wrong['math-add-fractions-eighths'],true);
+  assert.equal(a.get('fractionNumerator').disabled,true);assert.equal(a.get('fractionSubmit').disabled,true);
+  submitFraction(a,5,8);assert.equal(a.saved().attempts,1);
+  a.get('next').click();
+  assert.equal(a.get('question').textContent,'1/5 + 3/5 = ?');
+  assert.equal(a.get('fractionNumerator').value,'');assert.equal(a.get('fractionSubmit').disabled,false);
+  submitFraction(a,3,5);assert.match(a.get('feedback').textContent,/分母正確，再檢查分子/);
+  assert.match(a.get('feedback').textContent,/答案是 4\/5/);
+  a.get('next').click();assert.equal(a.get('question').textContent,'2/7 + 3/7 = ?');
+  submitFraction(a,5,7);assert.match(a.get('feedback').textContent,/答對了！/);
+  assert.equal(a.saved().correct,1);a.get('next').click();
+  assert.equal(a.get('question').textContent,'本輪練習完成！');assert.equal(a.get('progress').style.width,'100%');
+  assert.equal(a.get('fractionForm').hidden,true);
+});
+test('fraction wrong review persists through reload; only the unit wrong IDs are removed and other math mistakes survive',()=>{
+  const a=app();a.select('數學');a.answer('3'); // unrelated math miss
+  a.get('fractionUnit').click();a.get('beginFraction').click();submitFraction(a,5,16);
+  const b=app(a.store);b.select('數學');b.get('fractionUnit').click();b.get('review').click();
+  assert.equal(b.get('position').textContent,'第 1 / 1 題');assert.match(b.get('topic').textContent,/分數加法 · 錯題/);
+  assert.equal(b.get('question').textContent,'3/8 + 2/8 = ?');submitFraction(b,5,8);
+  assert.deepEqual(b.saved().wrong,{'math-place-thousands':true});b.get('next').click();
+  b.get('review').click();assert.equal(b.get('question').textContent,'這個單元沒有待複習錯題。');
+  assert.equal(b.get('fractionForm').hidden,true);assert.equal(b.get('next').disabled,true);
+  b.get('normal').click();assert.equal(b.get('fractionForm').hidden,true);b.get('review').click();
+  assert.equal(b.get('question').textContent,'36,405 的千位數字是？');
+});
+test('fraction lesson navigation keeps mixed practice, essay, and English controls independent',()=>{
+  const a=app();a.select('數學');a.get('fractionUnit').click();a.get('beginFraction').click();submitFraction(a,5,8);
+  const attempts=a.saved().attempts;a.get('fractionUnit').click();
+  assert.equal(a.get('fractionLesson').hidden,false);assert.equal(a.saved().attempts,attempts);
+  a.get('essayMode').click();assert.equal(a.get('fractionLesson').hidden,true);assert.equal(a.get('unitNav').hidden,true);assert.equal(a.get('fractionForm').hidden,true);
+  a.select('英語');assert.equal(a.get('unitNav').hidden,true);assert.equal(a.get('fractionLesson').hidden,true);
+  assert.equal(a.get('review').textContent,'錯題複習');assert.equal(a.get('options').children.length,4);
+  a.select('數學');assert.equal(a.get('unitNav').hidden,false);assert.equal(a.get('fractionForm').hidden,true);
+});
+test('fraction unit metadata matches keyed answers and leaves original V0.1 mapping frozen',()=>{
+  const a=app(),tasks=a.inspect('FRACTION_TASKS'),math=a.inspect("BANK['數學'].q");
+  assert.equal(Object.keys(tasks).length,3);
+  for(const [id,{left,right,denominator}] of Object.entries(tasks)){
+    const row=math.find(r=>r[0]===id);assert.ok(row);
+    assert.equal(row[1],left+'/'+denominator+' + '+right+'/'+denominator+' = ?');
+    assert.equal(row[2],(left+right)+'/'+denominator);
+  }
+  const legacy=a.inspect("LEGACY_V01_IDS['數學']");assert.equal(legacy.length,10);assert.deepEqual(legacy,math.slice(0,10).map(q=>q[0]));
+});
+console.log('13 regression groups passed (VM/mock only; not browser rendering).');

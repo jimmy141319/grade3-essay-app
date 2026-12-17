@@ -1,8 +1,69 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小四學習小站</title><style>
 *{box-sizing:border-box}body{margin:0;background:#eef4f3;color:#193d3b;font-family:system-ui,"Microsoft JhengHei",sans-serif}header{background:#114e4d;color:#fff;padding:22px max(20px,calc((100vw - 1050px)/2))}header h1{font-size:26px;margin:0}header p{color:#c9e4df;margin:8px 0 0}main{max-width:1050px;margin:auto;padding:18px}button,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:#165d59;color:white;font-weight:650}button:focus-visible{outline:3px solid #ec9440;outline-offset:3px}button:disabled{cursor:default} .stats{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 18px}.stat{background:white;padding:14px 20px;border-radius:15px;flex:1;min-width:125px}.stat strong{font-size:25px;display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.subject{background:white;text-align:left;color:#234b48;min-height:84px;border:2px solid transparent}.subject span{display:block;font-size:12px;font-weight:500;color:#607876}.subject.active{border-color:#167a70;background:#e1f3eb}.card{background:white;border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 4px 16px #21403b0b}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar button.secondary{background:#edf4f2;color:#14514c}.tag{color:#875019;background:#fff0db;padding:4px 9px;border-radius:6px;font-size:13px}h2{margin-top:0}h3{margin-top:8px}.question{font-size:22px;line-height:1.5}.options{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.option{background:#f0f5f3;color:#193d3b;text-align:left;min-height:56px;border:2px solid #dce7e2}.option.good{background:#c8eed4;border-color:#32975b}.option.bad{background:#ffe1df;border-color:#c6514a}#audioStatus{display:block;margin:4px 0;line-height:1.5}#audioStatus:empty{display:none}.feedback{min-height:45px;padding:14px 0;font-weight:600;line-height:1.5}.track{height:9px;border-radius:9px;background:#ebefec;overflow:hidden}.track div{height:100%;background:#e2974d;transition:width .2s}textarea{width:100%;min-height:170px;padding:14px;border:1px solid #a8c7bf;border-radius:9px}select{background:white;border:1px solid #a8c7bf;border-radius:9px;padding:8px}small{color:#607876}footer{padding:24px 0;font-size:13px;color:#607876}@media(max-width:510px){.options{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}.question{font-size:20px}}
+
+/* Unit lesson and touch-friendly fraction entry. */
+[hidden]{display:none!important}
+.unit-nav{margin:16px 0 12px;padding:12px;background:#e8f5ef;border:1px solid #c8e2d8;border-radius:12px}
+.unit-nav button{min-height:48px;max-width:100%;text-align:left}
+#lesson{line-height:1.6;margin:12px 0}
+.fraction-lesson{border-top:1px solid #dce7e2;margin-top:18px;padding-top:18px;line-height:1.6}
+.fraction-lesson h2{font-size:23px;margin-bottom:6px}
+.fraction-example{background:#f5f8f5;border:1px solid #dce7e2;border-radius:14px;padding:16px;margin:16px 0}
+.fraction-example h3{margin:0 0 12px}
+.fraction-example ol{padding-left:1.5em;margin:14px 0}
+.fraction-example li+li{margin-top:5px}
+.fraction-row{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.fraction-row strong{font-size:18px;font-variant-numeric:tabular-nums}
+.fraction-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.fraction-strip span{height:30px;border:1px solid #9eafa9;border-radius:3px;background:#fff}
+.fraction-strip .first{background:#17796e;border-color:#17796e}
+.fraction-strip .second{background:#e8ad5d;border-color:#b77525}
+.fraction-answer-row{margin-top:14px;padding-top:10px;border-top:1px solid #cddbd5}
+.fraction-tip{background:#fff4df;color:#6c4518;border-radius:10px;padding:12px;line-height:1.6}
+.fraction-start{min-height:48px;margin-top:12px}
+#fractionForm{display:grid;gap:10px;justify-items:start;margin:8px 0 0}
+.fraction-entry{display:grid;gap:6px;max-width:100%;width:8.5rem;text-align:center}
+.fraction-entry label{display:grid;gap:4px;justify-items:stretch;font-weight:650}
+.fraction-entry input{font:inherit;font-size:22px;line-height:1.2;width:100%;min-height:52px;border:1px solid #a8c7bf;border-radius:10px;padding:8px;text-align:center;color:#193d3b;background:white}
+.fraction-entry input:focus-visible{outline:3px solid #ec9440;outline-offset:2px}
+.fraction-entry input:disabled{color:#193d3b;background:#edf4f2}
+.fraction-divider{height:3px;background:#193d3b;border-radius:2px;margin:2px 0}
+#fractionSubmit,#beginFraction{min-height:48px}
+@media(max-width:510px){.fraction-example{padding:12px}.fraction-row{gap:8px;grid-template-columns:3rem minmax(0,1fr)}.fraction-strip span{height:28px}}
 </style></head><body><header><h1>小四學習小站</h1><p>每日練習 · 錯題複習 · 作文訓練</p></header><main>
 <div class="stats"><div class="stat"><small>累計答題</small><strong id="attempts">0</strong></div><div class="stat"><small>正確率</small><strong id="accuracy">—</strong></div><div class="stat"><small>待複習錯題</small><strong id="mistakes">0</strong></div></div>
-<div id="subjects" class="grid"></div><section class="card"><div class="bar"><span id="topic" class="tag"></span><button class="secondary" id="review">錯題複習</button><button class="secondary" id="normal">全部練習</button><button class="secondary" id="essayMode">作文練習</button></div><div id="lesson"></div><div id="exercise"><div class="track"><div id="progress"></div></div><small id="position"></small><p class="question" id="question"></p><button id="listen" hidden>🔊 聽英文</button><small id="audioStatus" role="status"></small><div class="options" id="options"></div><div id="feedback" class="feedback" aria-live="polite"></div><button id="next" disabled>下一題</button></div><div id="essay" hidden><h2>作文練習</h2><label>題目 <select id="prompt"><option>一次難忘的經驗</option><option>我最喜歡的地方</option><option>我學會的一件事</option></select></label><p>第一段：時間、地點、人物。第二段：事情的開始。第三段：最重要的經過與細節。第四段：感想與收穫。</p><textarea id="writing" placeholder="從自己的經驗開始寫吧。"></textarea><p id="count"></p><button id="saveWriting">儲存本機草稿</button><span id="saved" aria-live="polite"></span></div></section><footer>V0.2 通用小四練習｜不綁特定教科書版本；學校實際單元順序與選修語文待確認。進度僅保存在這部裝置，不上傳個人資料。</footer></main>
+<div id="subjects" class="grid"></div><section class="card"><div class="bar"><span id="topic" class="tag"></span><button class="secondary" id="review">錯題複習</button><button class="secondary" id="normal">全部練習</button><button class="secondary" id="essayMode">作文練習</button></div>
+<div id="unitNav" class="unit-nav" hidden><button id="fractionUnit" type="button">分數加法：先學再練</button></div>
+<div id="lesson"></div>
+<section id="fractionLesson" class="fraction-lesson" hidden aria-labelledby="fractionHeading">
+  <h2 id="fractionHeading">同分母分數加法</h2>
+  <p>分母是把一個整體平均分成幾份，分子是取了其中幾份。分母相同，代表每一小份的大小相同（整體一樣大時）。</p>
+  <div class="fraction-example">
+    <h3>示範：2/6 + 3/6 = ?</h3>
+    <div class="fraction-row"><strong>2/6</strong><div class="fraction-strip" role="img" aria-label="六等份，取兩份"><span class="first"></span><span class="first"></span><span></span><span></span><span></span><span></span></div></div>
+    <div class="fraction-row"><strong>+ 3/6</strong><div class="fraction-strip" role="img" aria-label="六等份，取三份"><span class="second"></span><span class="second"></span><span class="second"></span><span></span><span></span><span></span></div></div>
+    <div class="fraction-row fraction-answer-row"><strong>= 5/6</strong><div class="fraction-strip" role="img" aria-label="六等份中合併兩份和三份，共取五份"><span class="first"></span><span class="first"></span><span class="second"></span><span class="second"></span><span class="second"></span><span></span></div></div>
+    <ol>
+      <li>分母都是 6，表示每小份都是六分之一。</li>
+      <li>把兩份和三份合起來：2 + 3 = 5。</li>
+      <li>每小份仍是六分之一，所以答案是 <strong>5/6</strong>。</li>
+    </ol>
+  </div>
+  <p class="fraction-tip"><strong>記住：</strong>同分母分數相加，只加分子，分母保持不變。不要把分母也加起來。</p>
+  <button id="beginFraction" class="fraction-start" type="button">開始單元練習（3 題）</button>
+</section>
+<div id="exercise"><div class="track"><div id="progress"></div></div><small id="position"></small><p class="question" id="question"></p><button id="listen" hidden>🔊 聽英文</button><small id="audioStatus" role="status"></small>
+<div class="options" id="options"></div>
+<form id="fractionForm" hidden novalidate>
+  <small id="fractionInstruction">請輸入分子與分母，保留原分母，不用約分。</small>
+  <div class="fraction-entry">
+    <label for="fractionNumerator">分子<input id="fractionNumerator" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="fractionInstruction"></label>
+    <div class="fraction-divider" aria-hidden="true"></div>
+    <label for="fractionDenominator">分母<input id="fractionDenominator" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="fractionInstruction"></label>
+  </div>
+  <button id="fractionSubmit" type="submit">檢查答案</button>
+</form>
+<div id="feedback" class="feedback" aria-live="polite"></div><button id="next" disabled>下一題</button></div><div id="essay" hidden><h2>作文練習</h2><label>題目 <select id="prompt"><option>一次難忘的經驗</option><option>我最喜歡的地方</option><option>我學會的一件事</option></select></label><p>第一段：時間、地點、人物。第二段：事情的開始。第三段：最重要的經過與細節。第四段：感想與收穫。</p><textarea id="writing" placeholder="從自己的經驗開始寫吧。"></textarea><p id="count"></p><button id="saveWriting">儲存本機草稿</button><span id="saved" aria-live="polite"></span></div></section><footer>V0.3 通用小四練習｜不綁特定教科書版本；學校實際單元順序與選修語文待確認。進度僅保存在這部裝置，不上傳個人資料。</footer></main>
 <script>
 const BANK={
 '英語':{desc:'單字、句型、聽力',intro:'每天練習聽、讀與簡單句型。聽力題先聽再選答案；句型題先作答，再聽正確句子。',q:[
@@ -24,7 +85,9 @@ const BANK={
 ['math-straight-angle','平角是多少度？','180°','90°','45°','360°','平角是 180 度。'],
 ['math-elapsed-time','下午 2:45 到 4:10 經過多久？','1 小時 25 分','2 小時 25 分','1 小時 35 分','85 小時','2:45→3:45 一小時，再加 25 分。'],
 ['math-km-m','3 公里 250 公尺是多少公尺？','3250','3025','350','325','1 公里 = 1000 公尺。'],
-['math-candy-groups','72 顆糖果，每袋裝 8 顆，可裝幾袋？','9','8','10','7','72÷8=9。']]},
+['math-candy-groups','72 顆糖果，每袋裝 8 顆，可裝幾袋？','9','8','10','7','72÷8=9。'],
+['math-add-fractions-fifths','1/5 + 3/5 = ?','4/5','4/10','3/5','2/5','同分母分數相加，1+3=4，分母仍是5。'],
+['math-add-fractions-sevenths','2/7 + 3/7 = ?','5/7','5/14','4/7','6/7','同分母分數相加，2+3=5，分母仍是7。']]},
 '自然科學':{desc:'觀察、實驗、生活科學',intro:'用觀察與證據解釋自然現象，認識實驗變因。',q:[
 ['science-light-variable','同樣的水量與花盆，要比較陽光對植物的影響，應改變什麼？','照到的光量','土壤與水量','花盆大小','所有條件','一次只改變要研究的因素。'],
 ['science-condensation','水蒸氣遇到較冷的玻璃形成水滴，稱為？','凝結','蒸發','融化','凝固','氣態水變成液態水叫凝結。'],
@@ -61,6 +124,12 @@ const BANK={
 ['health-fairplay','團隊比賽中，判決對自己不利時，最好？','尊重裁判並冷靜溝通','推撞對手','把器材摔掉','立刻辱罵','運動精神包含尊重與公平。']]},
 '語文選修':{desc:'本土語文／臺灣手語／新住民語文',intro:'這一科需配合學校實際選修語言與教材，尚未建立專用題庫。',q:[]},
 '彈性課程':{desc:'依學校課程安排',intro:'保留學校本位課程入口，待確認實際主題才建立題庫。',q:[]}
+};
+// The unit uses the same permanent IDs as mixed practice and the wrong-answer store.
+const FRACTION_TASKS={
+  'math-add-fractions-eighths':{left:3,right:2,denominator:8},
+  'math-add-fractions-fifths':{left:1,right:3,denominator:5},
+  'math-add-fractions-sevenths':{left:2,right:3,denominator:7}
 };
 // Stable IDs are permanent; never derive them from array position or reuse a retired ID.
 // This frozen map describes the known V0.1 seed/Library question order, not the current BANK.
@@ -113,8 +182,61 @@ try{
 }catch(e){persistent=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){persistent=false}stats()}
 function stats(){$('attempts').textContent=state.attempts;$('accuracy').textContent=state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—';$('mistakes').textContent=Object.keys(state.wrong).length}
-let subject='英語',queue=[],pos=0,locked=false,review=false;const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function start(s,r=false){subject=s;review=r;pos=0;locked=false;$('essay').hidden=true;$('exercise').hidden=false;document.querySelectorAll('.subject').forEach(b=>b.classList.toggle('active',b.dataset.subject===s));$('topic').textContent=s+(r?' · 錯題':'');$('lesson').textContent=BANK[s].intro;queue=shuffle(BANK[s].q.map(([id,...q])=>({q,id})).filter(x=>!r||state.wrong[x.id]));render()}
+let subject='英語',queue=[],pos=0,locked=false,review=false,unit=null;const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(s,r=false,selectedUnit=null){
+  subject=s;review=r;unit=s==='數學'&&selectedUnit==='fractions'?'fractions':null;
+  pos=0;locked=false;$('essay').hidden=true;$('fractionLesson').hidden=true;$('exercise').hidden=false;
+  $('unitNav').hidden=s!=='數學';
+  $('fractionUnit').textContent=unit?'回看分數示範':'分數加法：先學再練';
+  $('review').textContent=unit?'單元錯題複習':'錯題複習';
+  document.querySelectorAll('.subject').forEach(b=>b.classList.toggle('active',b.dataset.subject===s));
+  $('topic').textContent=s+(unit?' · 分數加法':'')+(r?' · 錯題':'');
+  $('lesson').textContent=unit?'同分母分數相加：分子相加，分母保持不變。':BANK[s].intro;
+  queue=shuffle(BANK[s].q.map(([id,...q])=>({q,id})).filter(x=>(!unit||Object.prototype.hasOwnProperty.call(FRACTION_TASKS,x.id))&&(!r||state.wrong[x.id])));
+  render();
+}
+function showFractionLesson(){
+  start('數學',false,'fractions');
+  $('topic').textContent='數學 · 分數加法 · 教學';
+  $('lesson').textContent='';
+  $('unitNav').hidden=true;
+  $('exercise').hidden=true;$('fractionLesson').hidden=false;
+  resetFractionEntry();
+}
+function resetFractionEntry(){
+  $('fractionForm').hidden=true;$('fractionForm').onsubmit=null;
+  for(const id of ['fractionNumerator','fractionDenominator']){
+    $(id).value='';$(id).disabled=false;
+  }
+  $('fractionSubmit').disabled=false;
+}
+function recordAnswer(id,ok){
+  if(locked)return false;
+  locked=true;state.attempts++;
+  if(ok){state.correct++;delete state.wrong[id]}else state.wrong[id]=true;
+  return true;
+}
+function renderFractionEntry(id){
+  const task=FRACTION_TASKS[id],n=task.left+task.right,d=task.denominator;
+  $('fractionForm').hidden=false;
+  $('fractionForm').onsubmit=e=>{
+    e.preventDefault();
+    if(locked||$('exercise').hidden)return;
+    const rawN=$('fractionNumerator').value.trim(),rawD=$('fractionDenominator').value.trim();
+    if(!/^\d{1,3}$/.test(rawN)||!/^\d{1,3}$/.test(rawD)||Number(rawD)===0){
+      $('feedback').textContent='請輸入有效的整數分子與大於 0 的整數分母。尚未計入答題次數。';return;
+    }
+    const enteredN=Number(rawN),enteredD=Number(rawD);
+    const ok=enteredN===n&&enteredD===d;
+    if(!recordAnswer(id,ok))return;
+    $('fractionNumerator').disabled=true;$('fractionDenominator').disabled=true;$('fractionSubmit').disabled=true;
+    const reason=ok?'答對了！':enteredD!==d
+      ?'再複習一下：分母不能相加，每份的大小沒有改變。'
+      :'分母正確，再檢查分子相加的結果。';
+    $('feedback').textContent=reason+' 分母都是 '+d+'，分子 '+task.left+' + '+task.right+' = '+n+'，答案是 '+n+'/'+d+'。';
+    $('next').disabled=false;save();
+  };
+}
 function stopAudio(){
   $('audioStatus').textContent='';
   if(window.speechSynthesis)window.speechSynthesis.cancel();
@@ -126,12 +248,12 @@ function setListen(text,label){
   button.onclick=text?()=>speak(text):null;
 }
 function render(){
-  stopAudio();setListen(null);
+  stopAudio();setListen(null);resetFractionEntry();
   $('options').replaceChildren();$('feedback').textContent='';$('next').disabled=true;locked=false;
   $('progress').style.width=(queue.length?100*pos/queue.length:0)+'%';
   $('position').textContent=queue.length?'第 '+Math.min(pos+1,queue.length)+' / '+queue.length+' 題':'';
   if(pos>=queue.length){
-    $('question').textContent=queue.length?'本輪練習完成！':review?'這一科沒有待複習錯題。':'此科題庫尚待學校課程資料。';
+    $('question').textContent=queue.length?'本輪練習完成！':review?(unit?'這個單元沒有待複習錯題。':'這一科沒有待複習錯題。'):'此科題庫尚待學校課程資料。';
     $('next').textContent='再練一次';$('next').disabled=!queue.length;return;
   }
   const {q,id}=queue[pos];
@@ -139,12 +261,11 @@ function render(){
   $('question').textContent=q[0];
   if(q[6]&&!afterOnly)setListen(q[6],'🔊 聽英文題目');
   $('next').textContent='下一題';
+  if(unit==='fractions'){renderFractionEntry(id);return;}
   shuffle(q.slice(1,5)).forEach(o=>{
     const b=document.createElement('button');b.className='option';b.textContent=o;
     b.onclick=()=>{
-      if(locked)return;
-      locked=true;const ok=o===q[1];state.attempts++;
-      if(ok){state.correct++;delete state.wrong[id]}else state.wrong[id]=true;
+      const ok=o===q[1];if(!recordAnswer(id,ok))return;
       for(const t of $('options').children){
         t.disabled=true;
         if(t.textContent===q[1])t.classList.add('good');else if(t===b)t.classList.add('bad');
@@ -168,5 +289,5 @@ function speak(t){
   }catch(e){$('audioStatus').textContent='語音播放失敗，請再試一次。'}
 }
 for(const [s,v] of Object.entries(BANK)){let b=document.createElement('button');b.className='subject';b.dataset.subject=s;b.textContent=s;let t=document.createElement('span');t.textContent=v.desc;b.append(t);b.onclick=()=>start(s);$('subjects').append(b)}
-$('next').onclick=()=>{if(pos>=queue.length){start(subject,review);return}pos++;render()};$('review').onclick=()=>start(subject,true);$('normal').onclick=()=>start(subject);function loadDraft(){$('writing').value=state.drafts[$('prompt').value]||'';count();$('saved').textContent=''}function count(){$('count').textContent='字數（不含標點、空白）：'+([...$('writing').value].filter(c=>/[\p{L}\p{N}]/u.test(c)).length)}$('essayMode').onclick=()=>{stopAudio();setListen(null);$('topic').textContent='國語文 · 作文';$('lesson').textContent='';$('exercise').hidden=true;$('essay').hidden=false;loadDraft()};$('prompt').onchange=loadDraft;$('writing').oninput=count;$('saveWriting').onclick=()=>{state.drafts[$('prompt').value]=$('writing').value;save();$('saved').textContent=persistent?' 已儲存。':' 本裝置無法持久儲存，請先複製文字。'};stats();start(subject);
+$('next').onclick=()=>{if(pos>=queue.length){start(subject,review,unit);return}pos++;render()};$('review').onclick=()=>start(subject,true,unit);$('normal').onclick=()=>start(subject);$('fractionUnit').onclick=showFractionLesson;$('beginFraction').onclick=()=>start('數學',false,'fractions');function loadDraft(){$('writing').value=state.drafts[$('prompt').value]||'';count();$('saved').textContent=''}function count(){$('count').textContent='字數（不含標點、空白）：'+([...$('writing').value].filter(c=>/[\p{L}\p{N}]/u.test(c)).length)}$('essayMode').onclick=()=>{stopAudio();setListen(null);resetFractionEntry();unit=null;$('fractionLesson').hidden=true;$('unitNav').hidden=true;$('review').textContent='錯題複習';$('topic').textContent='國語文 · 作文';$('lesson').textContent='';$('exercise').hidden=true;$('essay').hidden=false;loadDraft()};$('prompt').onchange=loadDraft;$('writing').oninput=count;$('saveWriting').onclick=()=>{state.drafts[$('prompt').value]=$('writing').value;save();$('saved').textContent=persistent?' 已儲存。':' 本裝置無法持久儲存，請先複製文字。'};stats();start(subject);
 </script></body></html>
