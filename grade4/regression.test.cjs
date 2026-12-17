@@ -24,13 +24,16 @@ class Element {
   replaceChildren(){this.children=[]}
   click(){if(!this.disabled&&!this.hidden&&this.onclick)this.onclick()}
 }
-function app(store=storage(), code=script, audio=true, denyStorage=false){
+function app(store=storage(), code=script, audio=true, denyStorage=false, audioHooks={}){
   const elements={};
   for(const m of html.matchAll(/\bid="([^"]+)"/g))elements[m[1]]=new Element();
   elements.prompt.value='一次難忘的經驗';
   const get=id=>{assert.ok(elements[id],'DOM id: '+id);return elements[id]};
-  const log=[],cancel=[];
-  const speech={cancel:()=>cancel.push(true),speak:u=>log.push([u.text,u.lang,u.rate])};
+  const log=[],cancel=[],utterances=[];
+  const speech={
+    cancel:()=>{cancel.push(true);audioHooks.cancel?.(utterances)},
+    speak:u=>{log.push([u.text,u.lang,u.rate]);utterances.push(u);audioHooks.speak?.(u,utterances)}
+  };
   const ctx=vm.createContext({
     document:{getElementById:get,createElement:()=>new Element(),querySelectorAll:()=>get('subjects').children},
     localStorage:{
@@ -42,7 +45,7 @@ function app(store=storage(), code=script, audio=true, denyStorage=false){
   });
   vm.runInContext('Math.random=()=>0.999999;',ctx); // deterministic question/option order
   vm.runInContext(code,ctx);
-  return {ctx,get,log,cancel,store,
+  return {ctx,get,log,cancel,store,utterances,
     select:s=>get('subjects').children.find(b=>b.dataset.subject===s).click(),
     seek:question=>{for(let i=0;i<50;i++){
       if(get('question').textContent===question)return;
@@ -240,4 +243,97 @@ test('fraction unit metadata matches keyed answers and leaves original V0.1 mapp
   }
   const legacy=a.inspect("LEGACY_V01_IDS['數學']");assert.equal(legacy.length,10);assert.deepEqual(legacy,math.slice(0,10).map(q=>q[0]));
 });
-console.log('13 regression groups passed (VM/mock only; not browser rendering).');
+test('genuine listening permits an unscored skip when speech is absent; ordinary reading and grammar cannot skip',()=>{
+  const a=app(storage(),script,false);
+  assert.equal(a.get('skipListening').hidden,true);
+  a.seek('She ___ a book every day.');assert.equal(a.get('listen').hidden,true);
+  assert.equal(a.get('skipListening').hidden,true);assert.equal(a.get('skipListening').onclick,null);
+  a.seek('聽英文，選出中文意思。');
+  const stateBefore=JSON.stringify(a.saved()),attempts=a.get('attempts').textContent;
+  const accuracy=a.get('accuracy').textContent,mistakes=a.get('mistakes').textContent;
+  assert.equal(a.get('skipListening').hidden,false);
+  a.get('listen').click();assert.match(a.get('audioStatus').textContent,/沒有支援.*重試或跳過/);
+  assert.match(a.get('listen').textContent,/重試/);
+  a.get('listen').click();assert.match(a.get('audioStatus').textContent,/沒有支援/);
+  const skip=a.get('skipListening').onclick;a.get('skipListening').click();skip();
+  assert.match(a.get('feedback').textContent,/已跳過本題.*不計入/);
+  assert.equal(a.get('skipSummary').textContent,'本輪已跳過 1 題（不計分）');
+  assert.equal(a.get('next').disabled,false);assert.equal(a.get('skipListening').hidden,true);
+  assert.equal(a.get('skipListening').onclick,null);assert.equal(a.get('listen').hidden,true);
+  assert.ok(a.get('options').children.every(x=>x.disabled&&!x.classes.has('good')&&!x.classes.has('bad')));
+  a.answer('圖書館');assert.equal(JSON.stringify(a.saved()),stateBefore);
+  assert.equal(a.get('attempts').textContent,attempts);assert.equal(a.get('accuracy').textContent,accuracy);assert.equal(a.get('mistakes').textContent,mistakes);
+  a.get('next').click();assert.equal(a.get('question').textContent,'How many pencils do you have?');
+  assert.equal(a.get('skipListening').hidden,true);assert.equal(a.get('skipSummary').hidden,false);
+  a.select('數學');assert.equal(a.get('skipSummary').hidden,true);assert.equal(a.get('skipListening').hidden,true);
+});
+test('async listening failure signals retry, stale/canceled callbacks cannot overwrite a new utterance or the next question',()=>{
+  const a=app(storage(),script,true,false,{cancel:us=>us.at(-1)?.onerror?.({error:'canceled'})});
+  a.seek('聽英文，選出中文意思。');a.get('listen').click();
+  const failed=a.utterances.at(-1);assert.equal(failed.text,'library');
+  failed.onerror({error:'voice-unavailable'});
+  assert.match(a.get('audioStatus').textContent,/語音播放失敗.*重試或跳過/);
+  assert.match(a.get('listen').textContent,/重試/);
+  failed.onend();assert.match(a.get('audioStatus').textContent,/語音播放失敗/);
+  a.get('listen').click();const retry=a.utterances.at(-1);assert.notEqual(retry,failed);
+  assert.equal(retry.text,'library');assert.match(a.get('audioStatus').textContent,/正在嘗試播放/);
+  failed.onerror({error:'canceled'});assert.match(a.get('audioStatus').textContent,/正在嘗試播放/);
+  retry.onstart();assert.match(a.get('audioStatus').textContent,/播放中/);
+  retry.onend();assert.match(a.get('audioStatus').textContent,/播放完畢/);
+  a.answer('醫院');assert.match(a.get('feedback').textContent,/library 是圖書館/);
+  assert.equal(a.get('skipListening').hidden,true);
+  retry.onerror({error:'late'});assert.equal(a.get('audioStatus').textContent,'');
+  a.get('next').click();failed.onerror({error:'late'});assert.equal(a.get('audioStatus').textContent,'');
+  assert.equal(a.saved().wrong['en-listen-library'],true);
+});
+test('synchronous speak and cancel errors do not cause blank page; retry or skip remain available',()=>{
+  let failure=true;
+  const a=app(storage(),script,true,false,{cancel:()=>{throw Error('cancel unavailable')},speak:u=>{if(failure&&u.text==='Wednesday')throw Error('speak unavailable')}});
+  a.seek('聽英文，選中文。');a.get('listen').click();assert.match(a.get('audioStatus').textContent,/語音播放失敗/);
+  assert.equal(a.get('skipListening').hidden,false);
+  failure=false;a.get('listen').click();const u=a.utterances.at(-1);assert.equal(u.text,'Wednesday');
+  u.onstart();u.onend();assert.match(a.get('audioStatus').textContent,/播放完畢/);
+  const before=JSON.stringify(a.saved());a.get('skipListening').click();a.get('next').click();
+  assert.equal(JSON.stringify(a.saved()),before);assert.equal(a.get('question').textContent,'本輪練習完成！');
+  assert.equal(a.get('progress').style.width,'100%');assert.match(a.get('skipSummary').textContent,/跳過 1 題/);
+  a.get('next').click();assert.equal(a.get('skipSummary').hidden,true);
+});
+test('skip in wrong-answer review preserves original wrong ID and persisted counters; later correct response clears it',()=>{
+  const st=storage({[NEW]:{attempts:7,correct:4,wrong:{'en-listen-library':true,'math-add-fractions-eighths':true},drafts:{}}});
+  const a=app(st);a.get('review').click();assert.equal(a.get('question').textContent,'聽英文，選出中文意思。');
+  const before=JSON.stringify(a.saved());a.get('listen').click(); // no start/end callback delivered
+  assert.match(a.get('audioStatus').textContent,/正在嘗試播放/);
+  const pending=a.utterances.at(-1);a.get('skipListening').click();pending.onerror({error:'late'});
+  assert.equal(a.get('audioStatus').textContent,'');a.get('next').click();
+  assert.equal(a.get('question').textContent,'本輪練習完成！');assert.equal(JSON.stringify(a.saved()),before);
+  const b=app(st);b.get('review').click();assert.equal(b.get('question').textContent,'聽英文，選出中文意思。');
+  b.get('listen').click();b.answer('圖書館');assert.deepEqual(b.saved().wrong,{'math-add-fractions-eighths':true});
+  assert.equal(b.saved().attempts,8);assert.equal(b.saved().correct,5);
+});
+test('only audio-only IDs skip; error after switching subjects or essay never leaks into non-listening panels',()=>{
+  const a=app();a.seek('聽英文，選出中文意思。');
+  assert.deepEqual(a.inspect('Array.from(LISTENING_ONLY)'),['en-listen-library','en-listen-wednesday']);
+  a.get('listen').click();const pending=a.utterances.at(-1);a.select('自然科學');
+  pending.onerror({error:'late'});assert.equal(a.get('audioStatus').textContent,'');assert.equal(a.get('skipListening').hidden,true);
+  a.select('英語');a.seek('聽英文，選中文。');a.get('listen').click();const later=a.utterances.at(-1);
+  a.get('essayMode').click();later.onerror({error:'late'});assert.equal(a.get('skipListening').hidden,true);assert.equal(a.get('audioStatus').textContent,'');
+  a.select('英語');a.seek('I ___ hungry.');assert.equal(a.get('listen').hidden,true);assert.equal(a.get('skipListening').hidden,true);
+  a.answer('is');assert.equal(a.get('listen').hidden,false);assert.equal(a.get('skipListening').hidden,true);
+  a.get('listen').click();a.utterances.at(-1).onerror({error:'voice-unavailable'});
+  assert.match(a.get('audioStatus').textContent,/語音播放失敗/);assert.ok(!a.get('audioStatus').textContent.includes('跳過'));
+  assert.match(a.get('feedback').textContent,/I 搭配 am/);
+});
+test('two consecutive unscored listening skips: no stats are created, no answer reveals, and each needs a separate Next',()=>{
+  const onlyListening=script.replace('const knownIds=',"BANK['英語'].q=BANK['英語'].q.filter(row=>LISTENING_ONLY.has(row[0])); const knownIds=");
+  const a=app(storage(),onlyListening,false);assert.equal(a.get('question').textContent,'聽英文，選出中文意思。');
+  const firstSkip=a.get('skipListening').onclick;a.get('skipListening').click();firstSkip();
+  assert.equal(a.get('question').textContent,'聽英文，選出中文意思。');assert.equal(a.get('skipSummary').textContent,'本輪已跳過 1 題（不計分）');
+  assert.ok(!a.get('feedback').textContent.includes('圖書館'));
+  a.get('next').click();assert.equal(a.get('question').textContent,'聽英文，選中文。');assert.equal(a.get('skipListening').hidden,false);
+  a.get('skipListening').click();assert.ok(!a.get('feedback').textContent.includes('星期三'));
+  a.get('next').click();assert.match(a.get('question').textContent,/本輪練習完成/);
+  assert.equal(a.get('skipSummary').textContent,'本輪已跳過 2 題（不計分）');
+  assert.equal(a.get('attempts').textContent,0);assert.equal(a.get('accuracy').textContent,'—');assert.equal(a.get('mistakes').textContent,0);
+  assert.equal(a.store.has(NEW),false);
+});
+console.log('19 regression groups passed (VM/mock only; not browser rendering).');
