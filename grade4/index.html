@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小四學習小站</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f3;color:#193d3b;font-family:system-ui,"Microsoft JhengHei",sans-serif}header{background:#114e4d;color:#fff;padding:22px max(20px,calc((100vw - 1050px)/2))}header h1{font-size:26px;margin:0}header p{color:#c9e4df;margin:8px 0 0}main{max-width:1050px;margin:auto;padding:18px}button,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:#165d59;color:white;font-weight:650}button:focus-visible{outline:3px solid #ec9440;outline-offset:3px}button:disabled{cursor:default} .stats{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 18px}.stat{background:white;padding:14px 20px;border-radius:15px;flex:1;min-width:125px}.stat strong{font-size:25px;display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.subject{background:white;text-align:left;color:#234b48;min-height:84px;border:2px solid transparent}.subject span{display:block;font-size:12px;font-weight:500;color:#607876}.subject.active{border-color:#167a70;background:#e1f3eb}.card{background:white;border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 4px 16px #21403b0b}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar button.secondary{background:#edf4f2;color:#14514c}.tag{color:#875019;background:#fff0db;padding:4px 9px;border-radius:6px;font-size:13px}h2{margin-top:0}h3{margin-top:8px}.question{font-size:22px;line-height:1.5}.options{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.option{background:#f0f5f3;color:#193d3b;text-align:left;min-height:56px;border:2px solid #dce7e2}.option.good{background:#c8eed4;border-color:#32975b}.option.bad{background:#ffe1df;border-color:#c6514a}.feedback{min-height:45px;padding:14px 0;font-weight:600;line-height:1.5}.track{height:9px;border-radius:9px;background:#ebefec;overflow:hidden}.track div{height:100%;background:#e2974d;transition:width .2s}textarea{width:100%;min-height:170px;padding:14px;border:1px solid #a8c7bf;border-radius:9px}select{background:white;border:1px solid #a8c7bf;border-radius:9px;padding:8px}small{color:#607876}footer{padding:24px 0;font-size:13px;color:#607876}@media(max-width:510px){.options{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}.question{font-size:20px}}
+</style></head><body><header><h1>小四學習小站</h1><p>每日練習 · 錯題複習 · 作文訓練</p></header><main>
+<div class="stats"><div class="stat"><small>累計答題</small><strong id="attempts">0</strong></div><div class="stat"><small>正確率</small><strong id="accuracy">—</strong></div><div class="stat"><small>待複習錯題</small><strong id="mistakes">0</strong></div></div>
+<div id="subjects" class="grid"></div><section class="card"><div class="bar"><span id="topic" class="tag"></span><button class="secondary" id="review">錯題複習</button><button class="secondary" id="normal">全部練習</button><button class="secondary" id="essayMode">作文練習</button></div><div id="lesson"></div><div id="exercise"><div class="track"><div id="progress"></div></div><small id="position"></small><p class="question" id="question"></p><button id="listen" hidden>🔊 聽英文</button><div class="options" id="options"></div><div id="feedback" class="feedback" aria-live="polite"></div><button id="next" disabled>下一題</button></div><div id="essay" hidden><h2>作文練習</h2><label>題目 <select id="prompt"><option>一次難忘的經驗</option><option>我最喜歡的地方</option><option>我學會的一件事</option></select></label><p>第一段：時間、地點、人物。第二段：事情的開始。第三段：最重要的經過與細節。第四段：感想與收穫。</p><textarea id="writing" placeholder="從自己的經驗開始寫吧。"></textarea><p id="count"></p><button id="saveWriting">儲存本機草稿</button><span id="saved" aria-live="polite"></span></div></section><footer>V0.1 試用題庫｜不綁特定教科書版本；學校實際單元順序與選修語文待確認。進度僅保存在這部裝置，不上傳個人資料。</footer></main>
+<script>
+const BANK={
+'英語':{desc:'單字、句型、聽力',intro:'每天練習聽、讀與簡單句型。先聽，再選答案。',q:[
+['What time is it? 7:30','It is seven thirty.','It is seven fifteen.','It is eight thirty.','It is six thirty.','7:30 是 seven thirty。','What time is it?'],
+['She ___ a book every day.','reads','read','reading','are read','She 是第三人稱單數，現在簡單式用 reads。','She reads a book every day.'],
+['Where is the cat?（桌子下面）','Under the table.','On the table.','In the bag.','Next to the door.','under 表示在下方。','Where is the cat?'],
+['聽英文，選出中文意思。','圖書館','醫院','公園','車站','library 是圖書館。','library'],
+['How many pencils do you have?','I have three pencils.','I am ten.','It is green.','Yes, I do.','How many 問數量。','How many pencils do you have?'],
+['It is rainy. What do you need?','An umbrella.','A pencil.','A plate.','A clock.','rainy 表示下雨，umbrella 是雨傘。','It is rainy. What do you need?'],
+['I ___ hungry.','am','is','are','be','I 搭配 am。','I am hungry.'],
+['聽英文，選中文。','星期三','星期一','星期五','星期日','Wednesday 是星期三。','Wednesday']]},
+'數學':{desc:'運算、分數、量測與圖形',intro:'先圈出題目要找的量，寫算式，再檢查單位。',q:[
+['36,405 的千位數字是？','6','3','4','0','從右到左是個、十、百、千、萬。'],
+['327 × 24 = ?','7,848','7,248','7,884','6,848','327×20 + 327×4 = 6,540+1,308。'],
+['945 ÷ 7 = ?','135','125','145','130','135×7=945。'],
+['3/8 + 2/8 = ?','5/8','5/16','6/8','1/8','同分母分數相加，只加分子。'],
+['2.35 + 1.4 = ?','3.75','2.49','3.39','3.05','對齊小數點：2.35+1.40=3.75。'],
+['長方形長 12 公分、寬 5 公分，面積為？','60 平方公分','34 公分','17 平方公分','60 公分','面積=長×寬。'],
+['平角是多少度？','180°','90°','45°','360°','平角是 180 度。'],
+['下午 2:45 到 4:10 經過多久？','1 小時 25 分','2 小時 25 分','1 小時 35 分','85 小時','2:45→3:45 一小時，再加 25 分。'],
+['3 公里 250 公尺是多少公尺？','3250','3025','350','325','1 公里 = 1000 公尺。'],
+['72 顆糖果，每袋裝 8 顆，可裝幾袋？','9','8','10','7','72÷8=9。']]},
+'自然科學':{desc:'觀察、實驗、生活科學',intro:'用觀察與證據解釋自然現象，認識實驗變因。',q:[
+['同樣的水量與花盆，要比較陽光對植物的影響，應改變什麼？','照到的光量','土壤與水量','花盆大小','所有條件','一次只改變要研究的因素。'],
+['水蒸氣遇到較冷的玻璃形成水滴，稱為？','凝結','蒸發','融化','凝固','氣態水變成液態水叫凝結。'],
+['哪一種物品可被一般磁鐵吸引？','鐵釘','塑膠尺','橡皮擦','原木筷子','鐵是常見可被磁鐵吸引的材料。'],
+['聲音主要由什麼產生？','物體振動','物體顏色','物體變甜','物體影子','發聲物體通常在振動。'],
+['以手電筒照不透明紙板，紙板後面常出現？','影子','彩虹一定出現','磁鐵','水滴','不透明物體阻擋光線，形成影子。'],
+['使用放大鏡觀察葉子時，最合適的紀錄是？','畫出葉脈並寫下觀察','只寫好漂亮','不看就猜','照抄同學','科學紀錄應描述實際看到的現象。'],
+['昆蟲成蟲通常有幾隻腳？','6','4','8','10','昆蟲有三對腳，共六隻。'],
+['砂糖溶在水中後，最適當的說法是？','糖仍在水中','糖完全消失','糖變成空氣','水變成油','溶解不是物質消失。']]},
+'國語文':{desc:'閱讀理解、詞語與修辭',intro:'閱讀時找出線索、段落大意與作者感受；作文區另外練習。',q:[
+['「他雖然輸了比賽，卻仍向對手微笑。」最能看出什麼？','有風度','不懂規則','正在生氣','想作弊','從仍向對手微笑可推知他的風度。'],
+['「雨滴像珍珠一樣落下」使用哪種修辭？','譬喻','排比','疑問','引用','以「像」把雨滴比成珍珠。'],
+['「因為下雨，___ 我們取消野餐。」','所以','但是','而且','如果','因為與所以表示因果。'],
+['「一心一意」意思是？','專心一致','三心二意','十分疲倦','速度很快','一心一意指心思專一。'],
+['「我把書借給小美。」誰是借出書的人？','我','小美','書','不知道','主語「我」是借出書的人。'],
+['「先洗手，再吃飯。」這句重點是什麼？','事情的先後順序','天氣','比較高矮','地點','先、再表示時間順序。']]},
+'社會':{desc:'家鄉、地圖、文化與公民',intro:'認識家鄉的生活、產業、環境以及不同文化。',q:[
+['地圖圖例可以幫助我們了解什麼？','符號代表的事物','時間的快慢','每個人的名字','氣溫一定是多少','圖例解釋地圖符號。'],
+['哪一種做法能保護老街文化？','了解歷史並愛護古蹟','在牆上塗鴉','破壞老建築','搬走所有文物','文化保存需要尊重與照護。'],
+['漁港附近常見的產業是？','漁業與水產加工','沙漠駱駝運輸','採雪','太空旅行','漁港與漁業密切相關。'],
+['班上意見不同時，應該怎樣？','聽取不同意見再討論','用大聲決定','不准別人發言','只聽朋友的','尊重與討論能協助合作。'],
+['買東西前先比較價格和需要，可以培養什麼？','理性消費','浪費','隨意丟棄物品','增加垃圾','依需要與預算選擇是理性消費。']]},
+'藝術':{desc:'色彩、音樂、表演',intro:'觀察色彩、節奏與表達方式；實作可用紙筆與生活材料。',q:[
+['紅色和黃色混合顏料通常會得到？','橙色','藍色','紫色','黑色','紅與黃混合通常成橙。'],
+['音樂中的節拍主要幫助我們感受？','規律的時間脈動','顏色','氣味','溫度','節拍像音樂的規律心跳。'],
+['表演時想讓觀眾知道角色緊張，可以運用？','表情、動作與聲音','只看地板','不改變任何動作','只有道具名稱','表演可透過身體與聲音表達情緒。']]},
+'綜合活動':{desc:'合作、自主管理與生活',intro:'練習生活計畫、合作、反思與自我照顧。',q:[
+['作業很多時，最適合先做什麼？','列清單並安排時間','全部不做','一直玩遊戲','等別人完成','先規劃能減少遺漏。'],
+['小組成員有不同想法時，可以？','輪流說明再找共同方案','嘲笑別人','立刻離開','把事情全推給別人','合作需要傾聽及分工。'],
+['如果發現自己做錯事，應該？','承認並想辦法修正','故意怪別人','假裝沒看到','隱瞞到底','負責任是承認並改善。']]},
+'健康與體育':{desc:'健康習慣、運動安全',intro:'建立衛生、安全與適量運動習慣，實際活動依老師指導。',q:[
+['運動前先做暖身有什麼好處？','讓身體逐漸準備好','一定不會受傷','不用喝水','保證比賽第一名','暖身幫助身體準備活動，但不能保證不受傷。'],
+['飯前與上完廁所後，應該？','用肥皂洗手','只擦衣服','什麼都不做','只聞一聞','洗手能減少病菌傳播。'],
+['團隊比賽中，判決對自己不利時，最好？','尊重裁判並冷靜溝通','推撞對手','把器材摔掉','立刻辱罵','運動精神包含尊重與公平。']]},
+'語文選修':{desc:'本土語文／臺灣手語／新住民語文',intro:'這一科需配合學校實際選修語言與教材，尚未建立專用題庫。',q:[]},
+'彈性課程':{desc:'依學校課程安排',intro:'保留學校本位課程入口，待確認實際主題才建立題庫。',q:[]}
+};
+const $=id=>document.getElementById(id);const key='grade4-study-v01';let state={attempts:0,correct:0,wrong:{},drafts:{}};let persistent=true;try{const raw=localStorage.getItem(key);if(raw)state={...state,...JSON.parse(raw)}}catch(e){persistent=false}function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){persistent=false}stats()}
+function stats(){$('attempts').textContent=state.attempts;$('accuracy').textContent=state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—';$('mistakes').textContent=Object.keys(state.wrong).length}
+let subject='英語',queue=[],pos=0,locked=false,review=false;const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(s,r=false){subject=s;review=r;pos=0;locked=false;$('essay').hidden=true;$('exercise').hidden=false;document.querySelectorAll('.subject').forEach(b=>b.classList.toggle('active',b.dataset.subject===s));$('topic').textContent=s+(r?' · 錯題':'');$('lesson').textContent=BANK[s].intro;queue=shuffle(BANK[s].q.map((q,i)=>({q,id:s+'-'+i})).filter(x=>!r||state.wrong[x.id]));render()}
+function render(){$('options').replaceChildren();$('feedback').textContent='';$('listen').hidden=true;$('next').disabled=true;locked=false;$('progress').style.width=(queue.length?100*pos/queue.length:0)+'%';$('position').textContent=queue.length?'第 '+Math.min(pos+1,queue.length)+' / '+queue.length+' 題':'';if(pos>=queue.length){$('question').textContent=queue.length?'本輪練習完成！':review?'這一科沒有待複習錯題。':'此科題庫尚待學校課程資料。';$('next').textContent='再練一次';$('next').disabled=!queue.length;return}const {q,id}=queue[pos];$('question').textContent=q[0];$('listen').hidden=!q[6];$('listen').onclick=()=>speak(q[6]);$('next').textContent='下一題';shuffle(q.slice(1,5)).forEach(o=>{let b=document.createElement('button');b.className='option';b.textContent=o;b.onclick=()=>{if(locked)return;locked=true;let ok=o===q[1];state.attempts++;if(ok){state.correct++;delete state.wrong[id]}else state.wrong[id]=true;for(const t of $('options').children){t.disabled=true;if(t.textContent===q[1])t.classList.add('good');else if(t===b)t.classList.add('bad')}$('feedback').textContent=(ok?'答對了！':'再複習一下。')+' '+q[5];if(q[6]&&ok)speak(q[6]);$('next').disabled=false;save()};$('options').append(b)})}
+function speak(t){if(!('speechSynthesis'in window)){ $('feedback').textContent='此裝置沒有支援語音播放。';return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.83;speechSynthesis.speak(u)}
+for(const [s,v] of Object.entries(BANK)){let b=document.createElement('button');b.className='subject';b.dataset.subject=s;b.textContent=s;let t=document.createElement('span');t.textContent=v.desc;b.append(t);b.onclick=()=>start(s);$('subjects').append(b)}
+$('next').onclick=()=>{if(pos>=queue.length){start(subject,review);return}pos++;render()};$('review').onclick=()=>start(subject,true);$('normal').onclick=()=>start(subject);function loadDraft(){$('writing').value=state.drafts[$('prompt').value]||'';count();$('saved').textContent=''}function count(){$('count').textContent='字數（不含標點、空白）：'+([...$('writing').value].filter(c=>/[\p{L}\p{N}]/u.test(c)).length)}$('essayMode').onclick=()=>{$('topic').textContent='國語文 · 作文';$('lesson').textContent='';$('exercise').hidden=true;$('essay').hidden=false;loadDraft()};$('prompt').onchange=loadDraft;$('writing').oninput=count;$('saveWriting').onclick=()=>{state.drafts[$('prompt').value]=$('writing').value;save();$('saved').textContent=persistent?' 已儲存。':' 本裝置無法持久儲存，請先複製文字。'};stats();start(subject);
+</script></body></html>
