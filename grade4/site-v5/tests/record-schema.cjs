@@ -127,6 +127,23 @@ for(const variant of variants){
   rejected(record({id:3,stars:1,listening:outcomes(3,0,3,0)}),variant);
  });
 }
+test('new learning date stays canonical when locale formatting is padded',()=>{
+ const v=build();
+ vm.runInContext("Date.prototype.toLocaleDateString=()=> '2026/12/07'",v.context);
+ natural(v);
+ assert.equal(list(v.storage).length,1);
+ assert.equal(list(v.storage)[0].day,'2026/12/27');
+ assert.equal(logWrites(v).length,1);
+ assert.doesNotMatch(v.get('#resultSaveText4').textContent,/尚未儲存|無法讀取/);
+});
+test('invalid new pending record is not written and remains visibly pending',()=>{
+ const v=build(),beforeWrites=logWrites(v).length;
+ vm.runInContext("pending4.push({record:{id:0,topic:'合成格式故障',stars:3,day:'2026/12/07'},value:JSON.stringify({id:0,topic:'合成格式故障',stars:3,day:'2026/12/07'}),at:Date.now(),seq:++eventSequence4,key:null});flushLog4();saveStatus4('home')",v.context);
+ assert.equal(logWrites(v).length,beforeWrites);
+ assert.equal(list(v.storage).length,0);
+ assert.match(v.get('#homeSaveText4').textContent,/1 次任務、3 顆星尚未儲存/);
+ assert.equal(v.get('#homeSaveRetry4').hidden,false);
+});
 test('malformed event with valid legacy data fails closed, both pages retain last known records and recover independently',()=>{
  const historical=record({id:0,stars:2}),raw=' '+JSON.stringify([historical])+' ',store=new Map([[logKey,raw]]);
  const a=build(store),b=build(store);expectHealthy(a,1,2);expectHealthy(b,1,2);

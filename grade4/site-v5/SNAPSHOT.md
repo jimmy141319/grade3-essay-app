@@ -26,3 +26,9 @@ The 2026-12-23 record-schema follow-up accepts only real canonical Taipei civil 
 learning records (`YYYY/M/D`). Impossible or malformed dates now fail closed, keep their original
 bytes untouched, and cannot add stars or change the next-task choice. The application asset URL is
 advanced with this validation change.
+
+The date-format compatibility follow-up no longer derives stored learning dates from locale display
+text. It produces explicit Asia/Taipei Gregorian numeric parts and normalizes them to `YYYY/M/D`.
+Every pending learning record and its exact serialized bytes are validated before any event key is
+written; an invalid producer result therefore remains visibly pending and cannot make the confirmed
+log unreadable. The application asset URL is advanced with this producer/write guard.

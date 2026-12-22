@@ -22,7 +22,16 @@ window.speakKid=(s,playback)=>{
 const subjects=['小兔實驗室','野餐小餐車','自然單元','英文單元','數學','國語','社會','作文','健體','藝術','綜合','台語',...mysteries.map(x=>x[0]+'進階')]
 const pics=['🧮','📖','🏡','✍️','⚽','🎨','🧩','💬']
 // Daily learning is counted on Taipei civil dates, not the device's timezone.
-const stamp=()=>new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})
+// Build the stored Gregorian date from named numeric parts so its schema does
+// not depend on a browser locale choosing padded or non-Gregorian output.
+const dayFormatter4=new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric'})
+const stamp=()=>{
+ try{
+  const parts={}
+  for(const part of dayFormatter4.formatToParts(new Date()))parts[part.type]=part.value
+  return Number(parts.year)+'/'+Number(parts.month)+'/'+Number(parts.day)
+ }catch{return ''}
+}
 // Legacy log remains read-only: each new attempt owns one independent event key.
 // This avoids lost updates from two tabs merging and overwriting the same array.
 const eventPrefix4='sprout4_log_event_v1.'
@@ -107,6 +116,9 @@ function flushLog4(){
  if(!refreshLog4())return false
  for(const item of pending4.slice()){
   try{
+   // Never persist bytes that this same build would reject on readback. Keep
+   // the attempt visibly pending instead of poisoning the whole event log.
+   if(!validRecord4(item.record)||item.value!==JSON.stringify(item.record))break
    let written=false
    for(let tries=0;tries<4&&!written;tries++){
     if(!item.key)item.key=newEventKey4(item)
