@@ -16,3 +16,8 @@ The 2026-12-22 P1 follow-up guards both the classroom-notebook shortcut and the 
 entry against older, missing or non-callable English modules. Its update screen retries unconfirmed
 learning-record writes and does not expose reload until those writes are confirmed. The natural,
 English and application asset query versions were advanced together to avoid reusing the prior URLs.
+
+The follow-up hardens the six existing non-priority subject menus against malformed historical
+best-score values. Only integer scores from one through three are rendered; invalid raw values remain
+untouched and cannot trigger an oversized star-string error or blank the subject menu. The g4more
+asset URL is advanced with the change.

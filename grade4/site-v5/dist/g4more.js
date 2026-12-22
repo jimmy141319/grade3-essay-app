@@ -76,7 +76,10 @@ const style=`<style>.more4{font:17px/1.65 system-ui;color:#243455;max-width:850p
 const mascot=`<svg viewBox="0 0 140 110" aria-hidden="true"><ellipse cx="66" cy="99" rx="49" ry="7" fill="#b4dce7"/><g stroke="#26385a" stroke-width="4" stroke-linejoin="round"><path fill="#ffbf69" d="M20 49L17 9L51 25Q65 20 79 25L110 8L109 44C144 113 0 115 20 49Z"/><path fill="#fff6d9" d="M23 56Q62 39 109 54Q114 93 65 91Q22 88 23 56" stroke="none"/><path d="M54 63q6 11 12 0q6 11 12 0" fill="none"/><circle cx="44" cy="53" r="3"/><circle cx="86" cy="53" r="3"/><path fill="#4bc4a8" d="M29 84L65 93L99 83L90 101H40Z"/></g><text x="92" y="86" font-size="40">🔍</text></svg>`
 const map=`<svg class="mmap" role="img" aria-label="地圖上北，方形在左上，圓形在右上，三角形在右下" viewBox="0 0 250 130"><rect width="250" height="130" rx="14" fill="#e8f7dd"/><path d="M40 37H162V105" stroke="#fff" stroke-width="14" fill="none"/><rect x="23" y="21" width="32" height="32" fill="#536acc"/><circle cx="162" cy="37" r="17" fill="#10976c"/><path fill="#d7653d" d="M162 84L181 117H143Z"/><text x="212" y="24" font-size="17">北</text><path d="M220 67V34M211 43L220 34L229 43" fill="none" stroke="#26385a" stroke-width="3"/></svg>`
 let u,i,stars,retried
-const saved=k=>{try{return +localStorage.getItem('sprout_more_'+subject+k)||0}catch{return 0}}
+const saved=k=>{try{
+ const n=Number(localStorage.getItem('sprout_more_'+subject+k))
+ return Number.isInteger(n)&&n>=1&&n<=3?n:0
+}catch{return 0}}
 function menu(){
  shell.innerHTML=style+'<div class="mscene">'+mascot+'<div><h2>'+subject+'小偵探</h2>我是橘仔！選個任務，陪我找出三個線索。</div></div>'+['上','下'].map(t=>'<h2>四年級'+t+'學期</h2><div class="mgrid">'+units.map(([term,title,icon],k)=>term===t?'<button data-m="'+k+'"><span style="font-size:32px">'+icon+'</span>　'+title+'<br><small>'+(saved(k)?'最佳紀錄 '+'★'.repeat(saved(k)):'3 個線索　›')+'</small></button>':'').join('')+'</div>').join('')
  shell.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{u=+b.dataset.m;i=stars=0;play()})

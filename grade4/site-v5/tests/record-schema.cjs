@@ -145,4 +145,18 @@ test('malformed legacy plus valid event: initial view is honest, neither raw rec
  store.set(logKey,JSON.stringify([record({id:0,stars:1})]));v.click('#resultSaveRetry4');back(v);
  expectHealthy(v,3,6);assert.equal(store.get(oldKey),valid);assert.equal(bytes(store).length,3);
 });
+test('other-subject best score accepts only integers 1 to 3, keeps malformed raw values and never blanks the menu',()=>{
+ const key='sprout_more_國語0';
+ for(const raw of ['999999999','-1','2.5','not-a-number']){
+  const store=new Map([[key,raw]]),v=build(store);
+  v.open(5);
+  assert.match(v.zone().textContent,/國語小偵探/);
+  assert.match(v.zone().textContent,/等雨的傘/);
+  assert.doesNotMatch(v.zone().textContent,/最佳紀錄/);
+  assert.equal(store.get(key),raw);
+ }
+ const store=new Map([[key,'3']]),v=build(store);v.open(5);
+ assert.match(v.zone().textContent,/最佳紀錄 ★★★/);
+ assert.equal(store.get(key),'3');
+});
 console.log('TOTAL',pass,'PASS',fail,'FAIL');
