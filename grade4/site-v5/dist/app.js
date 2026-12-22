@@ -25,10 +25,12 @@ const pics=['🧮','📖','🏡','✍️','⚽','🎨','🧩','💬']
 // Build the stored Gregorian date from named numeric parts so its schema does
 // not depend on a browser locale choosing padded or non-Gregorian output.
 const dayFormatter4=new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric'})
-const stamp=()=>{
+const stamp=at=>{
  try{
+  const date=at===undefined?new Date():new Date(at)
+  if(!Number.isFinite(date.getTime()))return ''
   const parts={}
-  for(const part of dayFormatter4.formatToParts(new Date()))parts[part.type]=part.value
+  for(const part of dayFormatter4.formatToParts(date))parts[part.type]=part.value
   return Number(parts.year)+'/'+Number(parts.month)+'/'+Number(parts.day)
  }catch{return ''}
 }
@@ -118,7 +120,15 @@ function flushLog4(){
   try{
    // Never persist bytes that this same build would reject on readback. Keep
    // the attempt visibly pending instead of poisoning the whole event log.
-   if(!validRecord4(item.record)||item.value!==JSON.stringify(item.record))break
+   // A formatter failure may leave only a pending day blank. Once formatting
+   // recovers, rebuild that day from the attempt's original completion time;
+   // never substitute the retry day or alter any already-persisted record.
+   if(item.value!==JSON.stringify(item.record))break
+   if(!validRecord4(item.record)){
+    const recovered={...item.record,day:stamp(item.at)}
+    if(!validRecord4(recovered))break
+    item.record=recovered;item.value=JSON.stringify(recovered)
+   }
    let written=false
    for(let tries=0;tries<4&&!written;tries++){
     if(!item.key)item.key=newEventKey4(item)
@@ -221,7 +231,7 @@ function open4(id,lesson){
  let root=document.createElement('div');$4('zone').replaceChildren(root);scrollTo(0,0)
  function finish(stars,topic='',detail){
  if(!root.isConnected)return
- window.speechSynthesis?.cancel();window.stopKid();const record={id,topic,stars,day:stamp()};if(detail?.listening)record.listening={...detail.listening};if(id===3&&lesson==='notebook')record.mission='classroom-notebook-v1';if(detail?.circuitMission===circuitMission4&&circuitRecord4(record))record.circuitMission=circuitMission4;pending4.push({record,value:JSON.stringify(record),at:Date.now(),seq:++eventSequence4,key:null});flushLog4()
+ window.speechSynthesis?.cancel();window.stopKid();const at=Date.now(),record={id,topic,stars,day:stamp(at)};if(detail?.listening)record.listening={...detail.listening};if(id===3&&lesson==='notebook')record.mission='classroom-notebook-v1';if(detail?.circuitMission===circuitMission4&&circuitRecord4(record))record.circuitMission=circuitMission4;pending4.push({record,value:JSON.stringify(record),at,seq:++eventSequence4,key:null});flushLog4()
  $4('zone').innerHTML='<div class="end4"><div style="font-size:42px">'+'⭐'.repeat(stars)+'</div><h1>'+(detail?.listening?'聽力練習結束':'探險成功！')+'</h1><p id="result4">今天學到什麼？試著用自己的話說給家人聽。</p><div id="resultSave4" class="saveNotice4"><p id="resultSaveText4" role="status"></p><button class="pill4" id="resultSaveRetry4">重試儲存</button></div><button class="pill4" id="back4">回探險地圖</button><button class="pill4" id="again4">再挑戰一次</button></div>'
  if(detail?.listening)$4('result4').textContent=topic+(allSkipped4(record)?'。本次聽力全部跳過，未完成任務。':!completed4(record)?'。尚有跳過的題目，本次未完成任務。':'。已完成本次練習（閱讀或提示不計獨立聽力星星）。')
  saveStatus4('result',true);$4('resultSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();saveStatus4('result',true)}

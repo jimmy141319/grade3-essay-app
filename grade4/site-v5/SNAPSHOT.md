@@ -32,3 +32,9 @@ text. It produces explicit Asia/Taipei Gregorian numeric parts and normalizes th
 Every pending learning record and its exact serialized bytes are validated before any event key is
 written; an invalid producer result therefore remains visibly pending and cannot make the confirmed
 log unreadable. The application asset URL is advanced with this producer/write guard.
+
+The pending-date recovery follow-up keeps the original completion timestamp beside each unsaved
+in-memory attempt. If the Taipei date formatter later recovers, only that pending attempt's day is
+rebuilt from its original timestamp before validation. The retry day is never substituted, later
+valid attempts can leave the queue, and no persisted historical bytes are changed. The application
+asset URL is advanced with this recovery change.

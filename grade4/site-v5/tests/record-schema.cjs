@@ -136,13 +136,32 @@ test('new learning date stays canonical when locale formatting is padded',()=>{
  assert.equal(logWrites(v).length,1);
  assert.doesNotMatch(v.get('#resultSaveText4').textContent,/尚未儲存|無法讀取/);
 });
-test('invalid new pending record is not written and remains visibly pending',()=>{
+test('pending record whose exact bytes disagree is not rewritten or persisted',()=>{
  const v=build(),beforeWrites=logWrites(v).length;
- vm.runInContext("pending4.push({record:{id:0,topic:'合成格式故障',stars:3,day:'2026/12/07'},value:JSON.stringify({id:0,topic:'合成格式故障',stars:3,day:'2026/12/07'}),at:Date.now(),seq:++eventSequence4,key:null});flushLog4();saveStatus4('home')",v.context);
+ vm.runInContext("pending4.push({record:{id:0,topic:'合成位元組不符',stars:3,day:'2026/12/27'},value:JSON.stringify({id:0,topic:'合成位元組不符',stars:3,day:'2026/12/07'}),at:Date.now(),seq:++eventSequence4,key:null});flushLog4();saveStatus4('home')",v.context);
  assert.equal(logWrites(v).length,beforeWrites);
  assert.equal(list(v.storage).length,0);
  assert.match(v.get('#homeSaveText4').textContent,/1 次任務、3 顆星尚未儲存/);
  assert.equal(v.get('#homeSaveRetry4').hidden,false);
+});
+test('formatter recovery saves queued tasks with each original Taipei completion day',()=>{
+ const v=build();
+ vm.runInContext("dayFormatter4.formatToParts=()=>{throw Error('synthetic formatter failure')}",v.context);
+ natural(v);
+ assert.equal(logWrites(v).length,0);assert.equal(list(v.storage).length,0);
+ assert.match(v.get('#resultSaveText4').textContent,/1 次任務、3 顆星尚未儲存/);
+ back(v);assert.equal(logWrites(v).length,0);
+ v.button('button','數學加練 ›',v.get('#lessonsNow'));
+ for(const a of ['11/8','1 又 3/8']){choose(v,a);next(v)}
+ v.setTime(after);
+ vm.runInContext("delete dayFormatter4.formatToParts",v.context);
+ assert.equal(vm.runInContext("stamp(Date.parse('2026-12-27T15:59:59.999Z'))",v.context),'2026/12/27');
+ choose(v,'5/8');next(v);
+ const rows=list(v.storage).sort((a,b)=>a.id-b.id);
+ assert.equal(logWrites(v).length,2);assert.equal(rows.length,2);
+ assert.deepEqual(rows.map(r=>[r.id,r.day]),[[2,'2026/12/27'],[4,'2026/12/28']]);
+ assert.doesNotMatch(v.get('#resultSaveText4').textContent,/尚未儲存|無法讀取/);
+ assert.equal(vm.runInContext('pending4.length',v.context),0);
 });
 test('malformed event with valid legacy data fails closed, both pages retain last known records and recover independently',()=>{
  const historical=record({id:0,stars:2}),raw=' '+JSON.stringify([historical])+' ',store=new Map([[logKey,raw]]);
