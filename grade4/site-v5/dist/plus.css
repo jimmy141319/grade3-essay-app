@@ -1,0 +1,31 @@
+#quick4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 22px}#quick4 button{border-radius:18px;border:2px solid #263955;box-shadow:0 4px #263955;padding:12px 0;font-weight:bold;font-size:19px}#quick4 button:nth-child(1){background:#bcecd6}#quick4 button:nth-child(2){background:#ffdcb5}#quick4 button:nth-child(3){background:#d3e8ff}#quick4 button:nth-child(4){background:#ebddfc}#quick4 small{display:block;font-weight:500;font-size:15px}
+.case4 article,.write4{max-width:760px;margin:20px auto;background:white;border:2px solid #233b53;border-radius:24px;padding:clamp(14px,3vw,30px);box-shadow:0 5px #233b53}.case4 h2{margin:6px 0 12px}.cue{background:#fff3cc;padding:16px;border-radius:16px;line-height:1.85}.case4 button{font-weight:650;border-radius:16px;padding:12px 17px;background:#e4edff;border:2px solid #273955;margin:5px 4px 5px 0;min-height:49px}#choices4 button{display:block;background:#f7fafc;width:100%;text-align:left;margin:9px 0}#msg4{font-weight:bold;color:#265a53}#step4{background:#ffdc73}#tools4{margin-top:10px}#move4{width:60%;accent-color:#168067}.write4 label{display:block;margin:12px 0}.write4 input{width:22px;height:22px;vertical-align:middle}.write4 button:disabled{opacity:.5}.write4 details{margin-block:14px}.write4 textarea{font-size:18px}#preview4{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:660px){#quick4{grid-template-columns:repeat(2,1fr)}#quick4 button{padding:7px}}
+
+#school{padding:14px 16px;margin:0 0 18px;background:#fff;border:2px solid #243853;border-radius:21px;box-shadow:0 4px #243853}
+#school summary{cursor:pointer;font-weight:800}
+#school details,#school small{font-size:14px;color:#455870}
+#booknav,#lessons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+#school button{font-size:16px;border-radius:14px;padding:10px 5px;min-height:48px;border:1px solid #a7bbcc;background:#f4f8ff;font-weight:bold}
+#school button[aria-pressed=true]{background:#204969;color:white}
+#lessons button{background:#e0f6ea;border-color:#99cdb5}
+#lessons span{display:block;font-size:13px;color:#27644c}
+@media(max-width:740px){#booknav,#lessons{grid-template-columns:1fr 1fr}#school button{font-size:15px}}
+#kl{background:#fff;border:2px solid #233b53;box-shadow:0 4px #233b53;border-radius:24px;padding:clamp(12px,2.2vw,23px);margin:16px 0 23px}
+#kl header,#weekline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#kl strong{font-size:21px}
+#kl header span,#kl small,#refsKL{font-size:14px;color:#465c72}
+#chooser{display:grid;grid-template-columns:1.45fr .85fr 1.1fr;gap:12px;margin:15px 0}
+#chooser label{font-weight:bold;font-size:14px}
+#kl select{display:block;appearance:none;padding:10px 30px 10px 12px;width:100%;font:600 16px system-ui;border:1.5px solid #7794a6;border-radius:13px;margin-top:4px;color:#17364d;background:#f5faff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M1 2L7 8L13 2' fill='none' stroke='%23294558' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center}
+#kl details{border-top:1px solid #d5dfe6;padding:10px 0 2px;margin-top:10px}
+#kl summary{cursor:pointer;font-weight:750;font-size:16px}
+#lessonsNow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px auto}
+#lessonsNow article{padding:14px;border-radius:18px;background:#daf5e7;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#lessonsNow article:nth-child(2){background:#ffecd1}#lessonsNow article:nth-child(3){background:#e1edff}
+#lessonsNow article div{font-size:18px;font-weight:bold;line-height:1.45;margin-bottom:5px;overflow-wrap:anywhere}
+#kl button{border-radius:16px;background:white;font-weight:bold;border:1.5px solid #29445b;font-size:15px;min-height:44px;padding:7px 13px}
+#lessonsNow button{margin-top:auto;background:#203e56;color:white}
+#allKL>div{display:grid;grid-template-columns:5em 6em 1fr;gap:5px;padding:9px 0;border-bottom:1px dashed #d0dbe4;overflow-wrap:anywhere;font-size:16px}
+#refsKL a{display:inline-block;padding:9px 12px 9px 0;color:#185779;font-weight:bold}
+@media(max-width:650px){#chooser{grid-template-columns:1fr 105px;gap:8px}#chooser label:last-child{grid-column:1/-1}#lessonsNow{grid-template-columns:1fr}#lessonsNow article{display:grid;grid-template-columns:1fr auto;padding:10px 12px;gap:2px 7px}#lessonsNow article div{font-size:16px;grid-column:1}#lessonsNow button{grid-column:2;grid-row:1/3;margin:auto}#allKL>div{grid-template-columns:4em 1fr}#allKL>div span:last-child{grid-column:1/-1}#kl header span{font-size:12px}}

@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>星芽探險隊 · 四年級</title>
+<link rel="stylesheet" href="plus.css?v=4"><style>
+*{box-sizing:border-box}body{margin:0;background:#fffbef;color:#243853;font:17px/1.5 system-ui,"PingFang TC",sans-serif}button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px)}[hidden]{display:none!important}#hub,#shell{max-width:1060px;margin:auto;padding:16px 24px 40px}#top,#shell>nav,.row4{display:flex;align-items:center;justify-content:space-between;gap:10px}#top{margin-bottom:16px}#top strong{font-size:23px;letter-spacing:1px}#top button,#shell>nav button,.pill4{background:#fff;border:2px solid #253951;border-radius:30px;padding:9px 16px;font-weight:bold;box-shadow:0 3px #253951}#top button{background:#ffe180}
+#cover{isolation:isolate;position:relative;overflow:hidden;border-radius:32px;background:#bdeaf3;min-height:225px;border:2px solid #273c58;padding:28px 5%}#cover svg{position:absolute;right:0;bottom:-2px;width:100%;height:100%;z-index:-1}#cover h1{font-size:clamp(27px,4.2vw,42px);margin:5px 0 7px;line-height:1.22;letter-spacing:1px}#cover p{margin:0 0 16px}#cover small{font-weight:bold}#cover button{background:#254064;color:white;padding:11px 22px;border-radius:30px;border:0;font-weight:750;box-shadow:0 4px #17283c}
+#quests{display:grid;grid-template-columns:1fr 1fr;gap:18px}#hub h2{font-size:21px;margin:25px 0 12px}.quest4{border:2px solid #253951;border-radius:25px;padding:19px;box-shadow:0 5px #253951;position:relative;overflow:hidden;isolation:isolate}.quest4 h3{font-size:26px;margin:0}.quest4 p{margin:3px 0 20px}.quest4 svg{width:30%;max-height:116px;position:absolute;right:4%;top:3%;z-index:-1}.quest4 button{border-radius:18px;min-height:46px;font-weight:bold;background:#fff;border:2px solid #243853;padding:7px 14px}.quest4 button+button{background:#ffffff9c;margin-left:7px}#others{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}#others button{border:2px solid #334760;background:white;box-shadow:0 3px #334760;font-weight:bold;border-radius:18px;padding:16px 4px;min-height:76px}#others span{display:inline-block;font-size:26px;vertical-align:middle;margin-right:6px}#others small{display:block;color:#805213}
+#shell>nav{margin-bottom:14px}#shell>nav b{font-size:18px}#homeInfo{margin-top:30px;color:#596372;font-size:15px}#homeInfo summary{cursor:pointer}#zone{min-width:0}#zone img{max-width:100%}#zone textarea{width:100%;border:2px solid #9dacc1;border-radius:14px;padding:14px;margin-top:15px}.end4{max-width:580px;margin:6vh auto;background:#fff;padding:30px;border:2px solid #243853;border-radius:30px;box-shadow:0 6px #243853;text-align:center}.end4 h1{font-size:29px}.end4 button{margin:6px}.end4 button:first-of-type{background:#ffe289}
+.saveNotice4{margin:8px 0 14px;padding:10px 12px;border:1px solid #9f7933;background:#fff7da;border-radius:12px;font-size:15px;color:#563b14}.saveNotice4 p{margin:0 0 6px}.saveNotice4 button{min-height:44px;max-width:100%;white-space:normal}.saveNotice4 p:last-child{margin-bottom:0}
+@media(max-width:680px){#hub,#shell{padding:12px}#top strong{font-size:19px}#top button{font-size:14px}#cover{padding:18px;min-height:195px}#cover svg{width:134%;right:-6%}#cover p{font-size:14px;max-width:55%}#cover h1{max-width:64%;font-size:26px}#quests{grid-template-columns:1fr}#others{grid-template-columns:repeat(2,1fr)}.quest4{padding:15px}.quest4 h3{font-size:23px}.quest4 p{font-size:15px}.quest4 button{font-size:16px}#shell>nav button{padding:8px 12px}#shell>nav b{font-size:15px}}
+.short4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}.short4 button{border:2px solid #253951;border-radius:15px;background:#ddf8ed;min-height:48px;padding:8px 5px;font-weight:700;overflow-wrap:anywhere;box-shadow:0 3px #253951}.short4 button+button{background:#ffe1bd}.short4 button:focus-visible{outline:3px solid #966500;outline-offset:2px}@media(max-width:420px){.short4 button{font-size:15px}}
+</style>
+<div id="hub"><div id="top"><strong>🌱 星芽探險隊</strong><button id="badge"></button></div>
+<div id="homeSave4" class="saveNotice4" hidden><p id="homeSaveText4" role="status"></p><button class="pill4" id="homeSaveRetry4">重試儲存</button></div>
+<div class="short4" aria-label="通用小四短任務"><button type="button" data-circuit-entry>🐧 自然：點亮手電筒</button><button type="button" data-notebook-entry>📓 英語：聽教室指令</button></div>
+<section id="kl">
+<header><strong>🏫 我的學校</strong><span>基隆市 ‧ 115 學年度上學期</span></header>
+<div id="chooser"><label>學校<select id="campus"></select></label><label>年級<select id="grade"><option value="4">四年級</option></select></label><label>課表週次<select id="weekday"></select></label></div>
+<div id="campusSave4" class="saveNotice4"><p id="campusSaveText4" role="status"></p><button class="pill4" id="campusSaveRetry4">記住這所學校</button></div>
+<div id="weekline"></div><div id="lessonsNow"></div>
+<details id="fullKL"><summary>各科教材與課程進度</summary><div id="allKL"></div></details>
+<details><summary>查閱原始資料</summary><div id="refsKL"></div></details>
+</section>
+<details id="school"><summary>📚 自選版本練習 · 四上</summary><div id="booknav"></div><div id="lessons"></div><small>自由加練，與上方校方週進度分開。英文系列與單元順序以學校實際課本為準。</small></details>
+<div class="row4"><b>小四進階挑戰</b><small>每回 3 題</small></div><div id="quick4"></div><section id="cover">
+<svg viewBox="0 0 960 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<circle cx="804" cy="89" r="66" fill="#ffe88f"/><path fill="white" d="M446 64q-8-25 18-24c2-34 50-30 52-3q30-2 27 27zm410 46q-1-19 23-19c4-34 50-34 53 1q25 0 22 18z"/>
+<path fill="#97d6bd" d="M0 192Q136 134 335 195Q423 230 581 155T960 156V240H0"/><path fill="#69b59e" d="M291 240Q536 114 660 198Q820 89 960 173V240"/>
+<path fill="#bbdf82" d="M0 188Q210 264 437 197Q570 164 748 213Q841 234 960 178V240H0"/>
+<g stroke="#263955" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(717,121) rotate(7)">
+<rect x="-94" y="26" width="160" height="115" rx="37" fill="#458cab"/><path d="M-51 63q-30 77 4 86h101q22-62-15-94" fill="#ffb449"/>
+<path d="M-74-32Q-103-121-49-80L-24-64Q3-70 25-61Q106-119 78-20C115 63 35 81 0 80C-93 80-111 34-74-32" fill="#ff9453"/>
+<path d="M-88 17Q-46 1-8 33Q25 0 88 12C89 101-85 101-88 17" fill="#fff7df" stroke="none"/>
+<g fill="#263955"><ellipse cx="-36" cy="1" rx="5" ry="8"/><ellipse cx="32" cy="1" rx="5" ry="8"/><path d="M-10 19h14l-7 6z"/></g>
+<path d="M-17 34q14 17 29 0" fill="none"/><path d="M-67-34Q-56-108 16-86Q54-73 61-32" fill="#ffdb59"/><rect x="-83" y="-40" rx="12" width="161" height="21" fill="#ffde67"/>
+<path d="M-8-91q-3-22-36-16q6 26 36 16q7-30 35-22q-4 23-35 22" fill="#72c983"/>
+<path d="M-79 87l51 10 43-19 53 7v70h-148z" fill="#fff6d7"/><path d="M-29 100v42M15 84v57" stroke="#d9c28f" stroke-width="3"/><path d="M-47 123Q-3 88 40 117" stroke-dasharray="3 8" fill="none" stroke="#d7764a"/>
+<ellipse cx="-77" cy="110" rx="17" ry="19" fill="#ff9655"/><ellipse cx="66" cy="103" rx="17" ry="19" fill="#ff9655"/></g>
+<path d="M561 98l9 20 22 1-17 15 6 20-20-11-19 11 5-21-16-14 22-1z" fill="#ffda54" stroke="#243853" stroke-width="4"/></svg>
+<small>四年級　✦　故事暖身</small><h1 id="call"></h1><p id="lead"></p><button id="daily"></button></section>
+<h2>故事暖身與單元練習</h2><div id="quests"></div>
+<h2>其他科目也來闖關</h2><div id="others"></div>
+<details id="homeInfo"><summary>家長區 · 學習紀錄與教材範圍</summary><div id="report"></div><p>依台灣四年級常見上下學期主題自編，含舊經驗複習。各校教材版本與進度有差異。台語為本土語選例。星星代表活動完成紀錄，不等於考試成績。資料只存在這台裝置的瀏覽器。</p></details></div>
+<div id="shell" hidden><nav><button id="home">‹ 探險地圖</button><b id="where"></b><span id="score"></span></nav><div id="zone"></div></div>
+<script src="phrases.js"></script>
+<script src="g4science.js"></script>
+<script src="g4english.js"></script>
+<script src="g4units.js?v=6"></script>
+<script src="g4engunits.js?v=6"></script>
+<script src="g4math.js"></script>
+<script src="g4more.js"></script>
+<script src="plus.js?v=4"></script><script src="app.js?v=8"></script><script src="keelu.js"></script><script src="school.js?v=4"></script><script src="agenda.js"></script></html>
