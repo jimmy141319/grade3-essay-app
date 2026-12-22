@@ -1,8 +1,9 @@
-window.sproutUnitsBuild4='sprout4-20261222-asset-guard2'
+window.sproutUnitsBuild4='sprout4-20261222-asset-guard3'
 window.startUnits=function(root,finish,subject,lesson){
 if(window.sproutAppBuild4!==window.sproutUnitsBuild4){
- root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1><p>請重新整理頁面再開始；尚未寫入學習紀錄。</p><button class="pill4" data-build-refresh>重新整理</button></div>'
- root.querySelector('[data-build-refresh]').onclick=()=>{try{location.reload()}catch{}}
+ if(typeof window.showAssetGuard4==='function')return window.showAssetGuard4(root)
+ root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1><p role="status">請先回探險地圖；為保護尚未確認的學習紀錄，這裡不直接重新整理。</p><button class="pill4" data-build-back>回探險地圖</button></div>'
+ root.querySelector('[data-build-back]').onclick=()=>document.getElementById('home')?.click()
  return
 }
 const list=[

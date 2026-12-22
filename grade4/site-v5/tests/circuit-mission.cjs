@@ -39,7 +39,7 @@ function session(dir,storage=new Map(),random=.05,opts={}){
  context.speechSynthesis={cancel(){const old=active;active=null;if(opts.syncCancel&&old)old.onerror?.({error:'canceled'})},getVoices(){return[]},speak(u){if(opts.speakThrows)throw Error('unavailable');events.push(u);active=u}};
  if(opts.noSpeech){delete context.speechSynthesis;delete context.SpeechSynthesisUtterance}
  vm.runInContext('Math.random=()=>'+random,context)
- for(const name of ['phrases.js','g4science.js','g4english.js','g4units.js','g4engunits.js','g4math.js','g4more.js','plus.js','app.js',...(fs.existsSync(dir+'/keelu.js')?['keelu.js','school.js','agenda.js']:[])]){const source=opts.scriptDirs?.[name]||dir;vm.runInContext(fs.readFileSync(source+'/'+name,'utf8'),context,{filename:name})}
+ for(const name of ['phrases.js','g4science.js','g4english.js','g4units.js','g4engunits.js','g4math.js','g4more.js','plus.js','app.js',...(fs.existsSync(dir+'/keelu.js')?['keelu.js','school.js','agenda.js']:[])]){if(opts.skipScripts?.includes(name))continue;const source=opts.scriptDirs?.[name]||dir;vm.runInContext(fs.readFileSync(source+'/'+name,'utf8'),context,{filename:name})}
  const get=s=>doc.querySelector(s),zone=()=>get('#zone'),click=(s,scope=doc)=>{const e=scope.querySelector(s);assert(e,'missing '+s);e.click();return e},button=(s,name,scope=doc)=>{const btn=scope.querySelectorAll(s).find(x=>x.textContent.trim()===name);assert(btn,'missing '+name);btn.click();return btn}
  return {doc,storage,events,access,audios,get,zone,click,button,context,reloads:()=>reloads,
   setTime:t=>{clock=Date.parse(t)},
@@ -140,7 +140,7 @@ if(process.argv[3])test('P2-13 new circuit event alone is accepted by exact prev
 });
 if(process.argv[4])test('P1 release guard: new app with previous natural module stops before the circuit and preserves records',()=>{
  const s=new Map([['units4marks','{"3":1}']]),v=session(base,s,.05,{scriptDirs:{'g4units.js':process.argv[4]}}),original=[...s];
- direct(v);assert.match(v.zone().textContent,/版本更新中.*重新整理頁面.*尚未寫入學習紀錄/);assert(!has(v,'[data-circuit-state]'));assert.deepEqual([...s],original);
+ direct(v);assert.match(v.zone().textContent,/版本更新中.*沒有待存紀錄.*重新整理/);assert(!has(v,'[data-circuit-state]'));assert.deepEqual([...s],original);
  v.click('[data-build-refresh]',v.zone());assert.equal(v.reloads(),1);
 });
 if(process.argv[4])test('P1 release guard: previous app with new natural module stops before storage or mission work',()=>{
@@ -154,10 +154,21 @@ if(process.argv[4])test('P1 release guard: mixed natural module does not block E
 });
 if(process.argv[5])test('P1 English release guard: new app with old English module shows recoverable update state instead of throwing or leaving an empty zone',()=>{
  const s=new Map([['sprout4_log','[]']]),v=session(base,s,.05,{scriptDirs:{'g4engunits.js':process.argv[5]}}),original=[...s];
- v.click('[data-notebook-entry]');assert.match(v.zone().textContent,/版本更新中.*重新整理頁面.*尚未寫入學習紀錄/);assert(v.zone().textContent.trim().length>20);assert.deepEqual([...s],original);
+ v.click('[data-notebook-entry]');assert.match(v.zone().textContent,/版本更新中.*沒有待存紀錄.*重新整理/);assert(v.zone().textContent.trim().length>20);assert.deepEqual([...s],original);
  v.click('[data-build-refresh]',v.zone());assert.equal(v.reloads(),1);v.back();assert.equal(v.get('#hub').hidden,false);
 });
+if(process.argv[5])test('P1-R01 pending mission blocks mixed-asset reload until confirmed save succeeds',()=>{
+ const s=new Map(),o={denyLog:true,scriptDirs:{'g4engunits.js':process.argv[5]}},v=launch(s,o);complete(v);assert.match(v.zone().textContent,/尚未儲存/);v.click('#back4');v.click('[data-notebook-entry]');
+ assert.match(v.zone().textContent,/尚未確認儲存.*不可重新整理/);assert(v.zone().querySelector('[data-build-save]'));assert(!v.zone().querySelector('[data-build-refresh]'));v.click('[data-build-save]',v.zone());assert(!v.zone().querySelector('[data-build-refresh]'));assert.equal(v.reloads(),0);
+ o.denyLog=false;v.click('[data-build-save]',v.zone());assert(v.zone().querySelector('[data-build-refresh]'));assert.equal(logEntries(s).length,1);assert.equal(logEntries(s)[0].circuitMission,marker);v.click('[data-build-refresh]',v.zone());assert.equal(v.reloads(),1);
+});
+if(process.argv[5])test('P1-R03 normal English map with old or missing module uses recoverable guard, not fallback or blank page',()=>{
+ for(const opts of [{scriptDirs:{'g4engunits.js':process.argv[5]}},{skipScripts:['g4engunits.js']}]){const v=launch(new Map(),opts);v.open(3);assert.match(v.zone().textContent,/版本更新中/);assert(v.zone().querySelector('[data-build-back]'));assert(v.zone().textContent.trim().length>20);v.click('[data-build-back]',v.zone());assert.equal(v.get('#hub').hidden,false)}
+});
+if(process.argv[4])test('P1-R03 new English module self-guards direct notebook when an exact previous app calls it',()=>{
+ const v=session(process.argv[4],new Map(),.05,{scriptDirs:{'g4engunits.js':base}});v.click('[data-notebook-entry]');assert.match(v.zone().textContent,/版本更新中.*不直接重新整理/);assert(!v.zone().querySelector('[data-note-act="listen"]'));assert(!v.zone().querySelector('[data-build-refresh]'));v.click('[data-build-back]',v.zone());assert.equal(v.get('#hub').hidden,false);
+});
 test('P1 release guard: matching app and natural module publish the same marker and versioned asset pair',()=>{
- const v=launch(),raw=fs.readFileSync(base+'/index.html','utf8');assert.equal(v.context.sproutAppBuild4,v.context.sproutUnitsBuild4);assert.equal(v.context.sproutAppBuild4,v.context.sproutEngUnitsBuild4);assert.match(v.context.sproutAppBuild4,/^sprout4-/);assert.match(raw,/g4units\.js\?v=6/);assert.match(raw,/g4engunits\.js\?v=6/);assert.match(raw,/app\.js\?v=8/);direct(v);state(v,'predict');
+ const v=launch(),raw=fs.readFileSync(base+'/index.html','utf8');assert.equal(v.context.sproutAppBuild4,v.context.sproutUnitsBuild4);assert.equal(v.context.sproutAppBuild4,v.context.sproutEngUnitsBuild4);assert.match(v.context.sproutAppBuild4,/^sprout4-/);assert.match(raw,/g4units\.js\?v=7/);assert.match(raw,/g4engunits\.js\?v=7/);assert.match(raw,/app\.js\?v=9/);direct(v);state(v,'predict');
 });
 console.log('Circuit mission:',pass+' PASS / '+fail+' FAIL (VM DOM/storage, not device/browser)');

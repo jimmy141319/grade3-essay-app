@@ -10,8 +10,9 @@ through 2026-12-22.
 - It is not evidence of physical iPad, hardware audio, browser cache, or private-preview acceptance.
 - Formal deployment still requires Jimmy's explicit approval.
 
-Current build marker: `sprout4-20261222-asset-guard2`.
+Current build marker: `sprout4-20261222-asset-guard3`.
 
-The 2026-12-22 P1 fix guards the classroom-notebook entry when an older English module is mixed
-with the new application bundle. Instead of throwing `startNotebook is not a function` and showing
-an empty learning area, the candidate preserves storage and presents a recoverable update screen.
+The 2026-12-22 P1 follow-up guards both the classroom-notebook shortcut and the normal English-unit
+entry against older, missing or non-callable English modules. Its update screen retries unconfirmed
+learning-record writes and does not expose reload until those writes are confirmed. The natural,
+English and application asset query versions were advanced together to avoid reusing the prior URLs.

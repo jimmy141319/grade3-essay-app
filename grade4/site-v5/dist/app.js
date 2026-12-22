@@ -1,5 +1,5 @@
 const $4=k=>document.getElementById(k), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('sprout4_'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('sprout4_'+k,JSON.stringify(x));return true}catch{return false}}
-const build4='sprout4-20261222-asset-guard2'
+const build4='sprout4-20261222-asset-guard3'
 window.sproutAppBuild4=build4
 const fruit4=['apple','pear','banana','orange','peach','grape'],key4=s=>s.toLowerCase().replace(/[^a-z]/g,'')
 let audio4=new Audio()
@@ -184,9 +184,19 @@ $4('hub').addEventListener('click',e=>{
  let b=e.target.closest('[data-m]');if(b)open4(+b.dataset.m)
 })
 function updateGuard4(root){
- root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1><p>請重新整理頁面再開始；尚未寫入學習紀錄。</p><button class="pill4" data-build-refresh>重新整理</button></div>'
- root.querySelector('[data-build-refresh]').onclick=()=>{try{location.reload()}catch{}}
+ const notices=()=>[window.mathWrongNotice4?.(),window.notebookWrongNotice4?.()].filter(Boolean).join(' ')
+ const waiting=()=>pending4.length>0||!!notices()
+ const retry=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.()}
+ function draw(){
+  const blocked=waiting(),detail=notices()
+  root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1>'+(blocked?'<p role="status">還有學習紀錄尚未確認儲存，先保留在這一頁；現在不可重新整理。'+detail+'</p><button class="pill4" data-build-save>重試儲存</button>':'<p role="status">目前沒有待存紀錄，可以重新整理後再開始。</p><button class="pill4" data-build-refresh>重新整理</button>')+'<button class="pill4" data-build-back>回探險地圖</button></div>'
+  const save=root.querySelector('[data-build-save]');if(save)save.onclick=()=>{retry();draw()}
+  const refresh=root.querySelector('[data-build-refresh]');if(refresh)refresh.onclick=()=>{retry();if(waiting())return draw();try{location.reload()}catch{}}
+  root.querySelector('[data-build-back]').onclick=home4
+ }
+ draw()
 }
+window.showAssetGuard4=updateGuard4
 function open4(id,lesson){
  window.stopNotebook4?.();
  $4('hub').hidden=true;$4('shell').hidden=false;$4('where').textContent=subjects[id];$4('score').textContent=savedScore4()
@@ -205,6 +215,7 @@ function open4(id,lesson){
  }
  if(Array.isArray(lesson))return challenge4(root,finish,subjects[id],lesson)
  if(id>=12)return challenge4(root,finish,mysteries[id-12][0])
+ if(id===3&&(window.sproutEngUnitsBuild4!==build4||typeof window.startEngUnits!=='function'))return updateGuard4(root)
  const fn=[window.startScience,window.startEnglish,window.startUnits,window.startEngUnits,window.startMath][id]||(id===7?essay4:window.startMore)
  fn(root,finish,subjects[id],lesson)}
 function countNoPunct(text) {

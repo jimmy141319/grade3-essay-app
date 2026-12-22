@@ -1,8 +1,9 @@
-const engUnitsBuild4='sprout4-20261222-asset-guard2'
+const engUnitsBuild4='sprout4-20261222-asset-guard3'
 window.sproutEngUnitsBuild4=engUnitsBuild4
-function engUnitsGuard4(root){
- root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1><p>請重新整理頁面再開始；尚未寫入學習紀錄。</p><button class="pill4" data-build-refresh>重新整理</button></div>'
- root.querySelector('[data-build-refresh]').onclick=()=>{try{location.reload()}catch{}}
+function engUnitsGuard4(root,back){
+ if(typeof window.showAssetGuard4==='function')return window.showAssetGuard4(root)
+ root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1><p role="status">請先回探險地圖；為保護尚未確認的學習紀錄，這裡不直接重新整理。</p><button class="pill4" data-build-back>回探險地圖</button></div>'
+ root.querySelector('[data-build-back]').onclick=()=>{if(typeof back==='function')return back();document.getElementById('home')?.click()}
 }
 window.startEngUnits = function(root,finish,subject,lesson) {
 if(window.sproutAppBuild4!==engUnitsBuild4)return engUnitsGuard4(root)
@@ -336,6 +337,7 @@ if(Number.isInteger(lesson)){start(lesson)}else menu()
   return (unread?' 教室指令錯題紀錄待確認，未覆寫異常資料。':'')+(pending.size?' 教室指令有 '+pending.size+' 題錯題狀態尚未確認儲存，重開可能遺失。':'')+(conflicts?' 其中 '+conflicts+' 題與已確認狀態有衝突；重試不覆寫，請重新完成教室短任務確認。':'')
  }
  window.startNotebook=function(root,finish,back){
+ if(window.sproutAppBuild4!==engUnitsBuild4)return engUnitsGuard4(root,back)
  const box=document.createElement('section');box.className='notebook4';root.replaceChildren(box)
  const css=`<style>
  .notebook4{max-width:760px;margin:auto;background:#f4f8ff;border:2px solid #cad9ee;border-radius:25px;padding:clamp(12px,3vw,24px);color:#23415e;font:600 clamp(16px,2vw,19px)/1.55 system-ui;text-align:center}
