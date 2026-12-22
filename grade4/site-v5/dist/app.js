@@ -28,13 +28,19 @@ const stamp=()=>new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})
 const eventPrefix4='sprout4_log_event_v1.'
 // Validate persisted records before presentation or completion aggregation.
 const validCount4=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
+const validDay4=s=>{
+ const m=typeof s==='string'&&s.match(/^(\d{4})\/([1-9]|1[0-2])\/([1-9]|[12]\d|3[01])$/)
+ if(!m)return false
+ const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]),date=new Date(Date.UTC(year,month-1,day))
+ return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day
+}
 const circuitMission4='penguin-switch-v1'
 const hasField4=(r,k)=>Object.prototype.hasOwnProperty.call(r,k)
 const circuitRecord4=r=>r.id===2&&r.topic==='好玩的電路'&&r.stars===3&&!hasField4(r,'listening')&&!hasField4(r,'mission')
 
 function validRecord4(r){
  if(!r||typeof r!=='object'||Array.isArray(r)||!validCount4(r.id,subjects.length-1)||
-    !validCount4(r.stars,3)||typeof r.day!=='string'||(r.topic!=null&&typeof r.topic!=='string'))return false
+    !validCount4(r.stars,3)||!validDay4(r.day)||(r.topic!=null&&typeof r.topic!=='string'))return false
  // A new interactive circuit event must identify the exact finished mission.
  // Unversioned historical circuit credits remain valid but are not evidence
  // that the child completed the new interactive experiment.

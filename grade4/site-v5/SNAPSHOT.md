@@ -21,3 +21,8 @@ The follow-up hardens the six existing non-priority subject menus against malfor
 best-score values. Only integer scores from one through three are rendered; invalid raw values remain
 untouched and cannot trigger an oversized star-string error or blank the subject menu. The g4more
 asset URL is advanced with the change.
+
+The 2026-12-23 record-schema follow-up accepts only real canonical Taipei civil dates in persisted
+learning records (`YYYY/M/D`). Impossible or malformed dates now fail closed, keep their original
+bytes untouched, and cannot add stars or change the next-task choice. The application asset URL is
+advanced with this validation change.

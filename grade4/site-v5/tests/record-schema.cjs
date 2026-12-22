@@ -113,6 +113,12 @@ for(const variant of variants){
   for(const stars of [-1,4,1.5,'3',null,Number.MAX_SAFE_INTEGER])rejected(record({stars}),variant);
   rejected(record({topic:{toString:null}}),variant);
  });
+ test(variant+' accepts real calendar dates and rejects malformed or impossible dates without rewriting them',()=>{
+  const valid=[record({id:0,stars:1,day:'2024/2/29'}),record({id:2,stars:1,day:'2026/12/27'})];
+  const store=storageFor(valid,variant),original=bytes(store),v=build(store);
+  expectHealthy(v,1,2);assert.deepEqual(bytes(store),original);assert.equal(logWrites(v).length,0);
+  for(const day of ['2026/2/29','2026/2/30','2026/0/1','2026/13/1','2026/4/31','2026/02/3','2026/2/03','2026-2-3','2026/2/3x',''])rejected(record({day}),variant);
+ });
  test(variant+' rejects invalid listening presence, integer counts, sums, task totals and star mismatch',()=>{
   for(const listening of [null,false,[],{},outcomes(0,0,0,0),outcomes(6,-1,7,0),outcomes(6,1.5,4.5,0),outcomes(6,'0',6,0),outcomes(6,0,0,5),outcomes(6,0,7,0),outcomes(7,0,7,0),outcomes(3,0,3,0),outcomes(6,null,6,0)])rejected(record({listening}),variant);
   rejected(record({id:3,listening:outcomes(6,0,6,0)}),variant);
