@@ -12,6 +12,10 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
+Candidate fingerprint: `sprout4-candidate-20261223-a`. The parent area displays this exact value,
+and same-origin QA can read it from `window.sproutCandidate4`. This identifies the runnable files;
+it does not prove that the restricted family trial Site has been updated or passed device testing.
+
 The 2026-12-22 P1 follow-up guards both the classroom-notebook shortcut and the normal English-unit
 entry against older, missing or non-callable English modules. Its update screen retries unconfirmed
 learning-record writes and does not expose reload until those writes are confirmed. The natural,

@@ -1,6 +1,8 @@
 const $4=k=>document.getElementById(k), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('sprout4_'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('sprout4_'+k,JSON.stringify(x));return true}catch{return false}}
 const build4='sprout4-20261222-asset-guard3'
+const candidate4='sprout4-candidate-20261223-a'
 window.sproutAppBuild4=build4
+window.sproutCandidate4=candidate4
 const fruit4=['apple','pear','banana','orange','peach','grape'],key4=s=>s.toLowerCase().replace(/[^a-z]/g,'')
 let audio4=new Audio()
 const sounds4=[...fruit4,...fruit4.map(s=>"I'd like "+('ao'.includes(s[0])?'an ':'a ')+s+', please.'),...phrases].map(key4)
@@ -199,6 +201,7 @@ function home4(){
 }
 function report4(){refreshHomeProgress4(true);$4('homeInfo').open=true;$4('homeInfo').scrollIntoView()}
 $4('home').onclick=home4;$4('badge').onclick=report4
+$4('buildInfo4').textContent='候選識別：'+candidate4
 $4('homeSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();refreshHomeProgress4(true)}
 document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState!=='hidden')refreshHomeProgress4(true)})
 window.addEventListener?.('focus',()=>refreshHomeProgress4(true))
