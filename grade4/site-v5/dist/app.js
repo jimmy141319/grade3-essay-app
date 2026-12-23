@@ -1,6 +1,6 @@
 const $4=k=>document.getElementById(k), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('sprout4_'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('sprout4_'+k,JSON.stringify(x));return true}catch{return false}}
 const build4='sprout4-20261222-asset-guard3'
-const candidate4='sprout4-candidate-20261223-a'
+const candidate4='sprout4-candidate-20261223-c'
 window.sproutAppBuild4=build4
 window.sproutCandidate4=candidate4
 const fruit4=['apple','pear','banana','orange','peach','grape'],key4=s=>s.toLowerCase().replace(/[^a-z]/g,'')
@@ -201,7 +201,16 @@ function home4(){
 }
 function report4(){refreshHomeProgress4(true);$4('homeInfo').open=true;$4('homeInfo').scrollIntoView()}
 $4('home').onclick=home4;$4('badge').onclick=report4
-$4('buildInfo4').textContent='候選識別：'+candidate4
+function showCandidate4(){
+ let info=document.querySelector?.('#candidateStatus4'),parent=document.querySelector?.('#homeInfo')
+ if(!info)info=document.querySelector?.('#buildInfo4')
+ if(!info&&parent){info=document.createElement('small');info.id='candidateStatus4';parent.append(info)}
+ if(!info)return
+ const matched=info.dataset?.candidate===candidate4
+ info.dataset.runtimeCandidate=candidate4
+ info.textContent=matched?'候選識別：'+candidate4:'版本資源尚未一致；請保留本頁紀錄後重新開啟。候選識別：'+candidate4
+}
+showCandidate4()
 $4('homeSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();refreshHomeProgress4(true)}
 document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState!=='hidden')refreshHomeProgress4(true)})
 window.addEventListener?.('focus',()=>refreshHomeProgress4(true))

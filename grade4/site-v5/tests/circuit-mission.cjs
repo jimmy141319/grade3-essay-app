@@ -169,6 +169,6 @@ if(process.argv[4])test('P1-R03 new English module self-guards direct notebook w
  const v=session(process.argv[4],new Map(),.05,{scriptDirs:{'g4engunits.js':base}});v.click('[data-notebook-entry]');assert.match(v.zone().textContent,/版本更新中.*不直接重新整理/);assert(!v.zone().querySelector('[data-note-act="listen"]'));assert(!v.zone().querySelector('[data-build-refresh]'));v.click('[data-build-back]',v.zone());assert.equal(v.get('#hub').hidden,false);
 });
 test('P1 release guard: matching app and natural module publish the same marker and versioned asset pair',()=>{
- const v=launch(),raw=fs.readFileSync(base+'/index.html','utf8');assert.equal(v.context.sproutAppBuild4,v.context.sproutUnitsBuild4);assert.equal(v.context.sproutAppBuild4,v.context.sproutEngUnitsBuild4);assert.match(v.context.sproutAppBuild4,/^sprout4-/);assert.match(raw,/g4units\.js\?v=7/);assert.match(raw,/g4engunits\.js\?v=7/);assert.match(raw,/app\.js\?v=12/);direct(v);state(v,'predict');
+ const v=launch(),raw=fs.readFileSync(base+'/index.html','utf8');assert.equal(v.context.sproutAppBuild4,v.context.sproutUnitsBuild4);assert.equal(v.context.sproutAppBuild4,v.context.sproutEngUnitsBuild4);assert.match(v.context.sproutAppBuild4,/^sprout4-/);assert.match(raw,/g4units\.js\?v=7/);assert.match(raw,/g4engunits\.js\?v=7/);assert.match(raw,/app\.js\?v=14/);direct(v);state(v,'predict');
 });
 console.log('Circuit mission:',pass+' PASS / '+fail+' FAIL (VM DOM/storage, not device/browser)');
