@@ -184,4 +184,16 @@ run('failed newer owner marker keeps the newer cross-tab wrong answer and warns 
  assert.match(b.get('#msg4').textContent,/尚未儲存/);b.back();bls.setItem=setB;a.click('#homeSaveRetry4')
  assert.equal(storage.get(key),JSON.stringify({id}));const reopened=session(base,storage,.05,{date:start});reopened.button('button','聲音挑戰 ›',reopened.get('#lessonsNow'));assert.match(reopened.get('#weeklyReview4').textContent,/1/)
 });
-console.log('TOTAL',passed,'/ 17');
+run('confirmed wrong keeps a persistent revision while preserving exact main record bytes',()=>{
+ const storage=new Map(),v=session(base,storage,.05,{date:start}),id='weekly-science-sound-source',key=weeklyPrefix+id,revision='g4Weekly.pending-revision.v1.'+id
+ v.button('button','聲音挑戰 ›',v.get('#lessonsNow'));choose(v,'顏色改變');assert.equal(storage.get(key),JSON.stringify({id}));assert.equal(typeof storage.get(revision),'string');assert(!storage.has('g4Weekly.pending-owner.v1.'+id))
+});
+run('ordinary failed removal never deletes a later confirmed wrong from another page',()=>{
+ const storage=new Map(),a=session(base,storage,.05,{date:start}),als=a.context.localStorage,remove=als.removeItem,id='weekly-science-sound-source',key=weeklyPrefix+id,revision='g4Weekly.pending-revision.v1.'+id
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'顏色改變');a.back();const oldRevision=storage.get(revision)
+ als.removeItem=k=>{if(k===key)throw Error('one main remove denied');return remove(k)}
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'橡皮筋振動');a.back();assert.match(a.get('#homeSaveText4').textContent,/移除尚未確認/);als.removeItem=remove
+ const b=session(base,storage,.05,{date:start});b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));choose(b,'顏色改變');b.back();assert.notEqual(storage.get(revision),oldRevision)
+ a.click('#homeSaveRetry4');assert.equal(storage.get(key),JSON.stringify({id}));const reopened=session(base,storage,.05,{date:start});reopened.button('button','聲音挑戰 ›',reopened.get('#lessonsNow'));assert.match(reopened.get('#weeklyReview4').textContent,/1/)
+});
+console.log('TOTAL',passed,'/ 19');

@@ -12,14 +12,20 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-g`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-h`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
 new page's unconfirmed message with its own fingerprint. This identifies the runnable files; it does
 not prove that the restricted family
-trial Site has been updated or passed device testing. `plus.js?v=8` and `app.js?v=18` separate
+trial Site has been updated or passed device testing. `plus.js?v=9` and `app.js?v=19` separate
 this candidate from prior cached assets.
+
+Candidate h keeps a small persistent per-question revision beside the unchanged `{id}` wrong-answer
+record. A page remembers the revision it actually saw, so a delayed correction removes only that
+version; a later confirmed wrong answer from another tab changes the revision and survives the old
+page's retry. Legacy `{id}` records without a revision still work, and a new wrong answer upgrades
+them without changing their bytes. Revision read/write failures remain explicit and retryable.
 
 Candidate g fixes both ownership-marker storage boundaries found by independent QA. A per-answer
 revision fence is confirmed before the existing weekly wrong-answer record is accepted. A transient

@@ -17,7 +17,7 @@ const mysteries=[
 ['哪個續寫最能呼應「先借我十分鐘」？',['不久，黃傘又朝教室走來。','第二天，晴空萬里。','她打開書包拿出數學課本。'],0,'哪個結尾接回紙條上的約定？','黃傘在短時間內回來，讓前面的約定有了回應。你會讓誰從傘下探出頭呢？']]]
 ]
 const lines4=['Mia, is this red backpack yours?','No, mine is blue.','Is it under the chair?','No. Oh, there it is! It’s on the chair by the door.']
-const weeklyWrongPrefix4='g4Weekly.wrong.v1.',weeklyOwnerPrefix4='g4Weekly.pending-owner.v1.',weeklyRevisionPrefix4='g4Weekly.pending-revision.v1.',weeklyWrongPending4=new Map()
+const weeklyWrongPrefix4='g4Weekly.wrong.v1.',weeklyOwnerPrefix4='g4Weekly.pending-owner.v1.',weeklyRevisionPrefix4='g4Weekly.pending-revision.v1.',weeklyWrongPending4=new Map(),weeklyWrongSeen4=new Map()
 let weeklyOwnerSeq4=0
 let weeklyWrongReadError4=false
 function weeklyId4(book,item){
@@ -44,24 +44,26 @@ function weeklyOwns4(op){
 function weeklyOwnsRevision4(op){
  try{return localStorage.getItem(weeklyRevisionKey4(op.id))===op.token?1:0}catch{return -1}
 }
-function weeklyClearClaim4(op){
+function weeklyClearOwner4(op){
  try{const key=weeklyOwnerKey4(op.id);if(localStorage.getItem(key)===op.owner)localStorage.removeItem(key)}catch{}
+}
+function weeklyClearRevision4(op){
  try{const key=weeklyRevisionKey4(op.id);if(localStorage.getItem(key)===op.token)localStorage.removeItem(key)}catch{}
 }
 function weeklyStored4(book,item){
  const id=weeklyId4(book,item);if(!id)return false
- try{const raw=localStorage.getItem(weeklyKey4(id));if(raw===null)return false;const rec=JSON.parse(raw);if(rec?.id===id)return true;weeklyWrongReadError4=true;return false}catch{weeklyWrongReadError4=true;return false}
+ try{const raw=localStorage.getItem(weeklyKey4(id));if(raw===null){weeklyWrongSeen4.delete(id);return false}const rec=JSON.parse(raw);if(rec?.id!==id){weeklyWrongReadError4=true;return false}if(!weeklyWrongSeen4.has(id))weeklyWrongSeen4.set(id,localStorage.getItem(weeklyRevisionKey4(id)));return true}catch{weeklyWrongReadError4=true;return false}
 }
 function weeklyRemember4(book,item){
  const id=weeklyId4(book,item);if(!id)return true
  const token=weeklyToken4(),op={type:'set',id,token,value:JSON.stringify({id}),owner:JSON.stringify({id,token}),wrote:false};weeklyWrongPending4.set(id,op)
  if(!weeklyMarkRevision4(op)||!weeklyMarkOwner4(op))return false
- try{const key=weeklyKey4(id),old=localStorage.getItem(key);if(old!==null){const rec=JSON.parse(old);if(rec?.id!==id){weeklyClearClaim4(op);return false}}else{localStorage.setItem(key,op.value);op.wrote=true}if(localStorage.getItem(key)!==op.value)return false;op.wrote=true;weeklyClearClaim4(op);weeklyWrongPending4.delete(id);return true}catch{return false}
+ try{const key=weeklyKey4(id),old=localStorage.getItem(key);if(old!==null){const rec=JSON.parse(old);if(rec?.id!==id){weeklyClearOwner4(op);weeklyClearRevision4(op);return false}}else{localStorage.setItem(key,op.value);op.wrote=true}if(localStorage.getItem(key)!==op.value)return false;op.wrote=true;weeklyWrongSeen4.set(id,op.token);weeklyClearOwner4(op);weeklyWrongPending4.delete(id);return true}catch{return false}
 }
 function weeklyRemove4(book,item){
  const id=weeklyId4(book,item);if(!id)return true
- const op={type:'remove',id};weeklyWrongPending4.set(id,op)
- try{const key=weeklyKey4(id),raw=localStorage.getItem(key);if(raw!==null&&JSON.parse(raw)?.id!==id)return false;localStorage.removeItem(key);if(localStorage.getItem(key)!==null)return false;weeklyWrongPending4.delete(id);return true}catch{return false}
+ const revision=weeklyWrongSeen4.has(id)?weeklyWrongSeen4.get(id):undefined,op={type:'remove',id,revision};weeklyWrongPending4.set(id,op)
+ try{const key=weeklyKey4(id),raw=localStorage.getItem(key);if(raw!==null&&JSON.parse(raw)?.id!==id)return false;const current=localStorage.getItem(weeklyRevisionKey4(id));if(revision===undefined||current!==revision){weeklyWrongSeen4.set(id,current);weeklyWrongPending4.delete(id);return true}localStorage.removeItem(key);if(localStorage.getItem(key)!==null)return false;if(revision!==null)weeklyClearRevision4({id,token:revision});weeklyWrongSeen4.delete(id);weeklyWrongPending4.delete(id);return true}catch{return false}
 }
 function weeklyResolveCorrect4(book,item){
  const id=weeklyId4(book,item);if(!id)return true
@@ -76,23 +78,25 @@ function retryWeeklyWrong4(){
    if(old!==null&&JSON.parse(old)?.id!==op.id)continue
    if(!weeklyMarkRevision4(op)||!weeklyMarkOwner4(op))continue
    if(old===null){localStorage.setItem(key,op.value);op.wrote=true}
-   if(localStorage.getItem(key)===op.value){op.wrote=true;weeklyClearClaim4(op);weeklyWrongPending4.delete(op.id)}
+   if(localStorage.getItem(key)===op.value){op.wrote=true;weeklyWrongSeen4.set(op.id,op.token);weeklyClearOwner4(op);weeklyWrongPending4.delete(op.id)}
   }else if(op.type==='cancel'){
    if(old===null)weeklyWrongPending4.delete(op.id)
   }else if(op.type==='owned-remove'){
-   if(old===null){weeklyClearClaim4(op);weeklyWrongPending4.delete(op.id);continue}
+   if(old===null){weeklyClearOwner4(op);weeklyClearRevision4(op);weeklyWrongSeen4.delete(op.id);weeklyWrongPending4.delete(op.id);continue}
    if(JSON.parse(old)?.id!==op.id)continue
    const revision=weeklyOwnsRevision4(op)
    if(revision<0)continue
-   if(revision===0){weeklyWrongPending4.delete(op.id);continue}
+   if(revision===0){weeklyClearOwner4(op);try{weeklyWrongSeen4.set(op.id,localStorage.getItem(weeklyRevisionKey4(op.id)))}catch{}weeklyWrongPending4.delete(op.id);continue}
    const owner=weeklyOwns4(op)
    if(owner<0)continue
    if(owner===0&&!weeklyMarkOwner4(op))continue
    if(weeklyOwnsRevision4(op)!==1||weeklyOwns4(op)!==1)continue
-   localStorage.removeItem(key);if(localStorage.getItem(key)===null){weeklyClearClaim4(op);weeklyWrongPending4.delete(op.id)}
+   localStorage.removeItem(key);if(localStorage.getItem(key)===null){weeklyClearOwner4(op);weeklyClearRevision4(op);weeklyWrongSeen4.delete(op.id);weeklyWrongPending4.delete(op.id)}
   }else{
    if(old!==null&&JSON.parse(old)?.id!==op.id)continue
-   localStorage.removeItem(key);if(localStorage.getItem(key)===null)weeklyWrongPending4.delete(op.id)
+   const current=localStorage.getItem(weeklyRevisionKey4(op.id))
+   if(op.revision===undefined||current!==op.revision){weeklyWrongSeen4.set(op.id,current);weeklyWrongPending4.delete(op.id);continue}
+   localStorage.removeItem(key);if(localStorage.getItem(key)===null){if(op.revision!==null)weeklyClearRevision4({id:op.id,token:op.revision});weeklyWrongSeen4.delete(op.id);weeklyWrongPending4.delete(op.id)}
   }
  }catch{}
  return weeklyWrongPending4.size===0
