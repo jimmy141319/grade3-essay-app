@@ -106,7 +106,16 @@ function weeklyWrongNotice4(){
  return (weeklyWrongReadError4?'有當週錯題資料無法辨識，未改動原資料。':'')+(add?'有 '+add+' 題當週錯題尚未儲存，重開可能無法複習。':'')+(remove?'有 '+remove+' 題已獨立答對，但錯題移除尚未確認。':'')
 }
 const weeklyWrongItems4=book=>book?.[4]?.filter(item=>weeklyStored4(book,item))||[]
-const weeklyReviewItems4=book=>book?.[4]?.filter(item=>weeklyStored4(book,item,true))||[]
+function weeklyReviewStored4(book,item){
+ const id=weeklyId4(book,item);if(!id||!weeklyStored4(book,item,true))return false
+ const pending=weeklyWrongPending4.get(id)
+ if(pending?.type==='set')try{
+  const current=localStorage.getItem(weeklyRevisionKey4(id))
+  if(current!==pending.token){weeklyClearOwner4(pending);weeklyWrongPending4.delete(id)}
+ }catch{}
+ return true
+}
+const weeklyReviewItems4=book=>book?.[4]?.filter(item=>weeklyReviewStored4(book,item))||[]
 function weeklyReviewEnd4(root,book,restart){
  const remain=weeklyWrongItems4(book).length
  root.innerHTML='<div class="end4"><div style="font-size:42px">🧠</div><h1>錯題複習完成</h1><p role="status">'+(remain?'還有 '+remain+' 題需要再獨立答對。':'這組錯題已全部獨立答對。')+weeklyWrongNotice4()+'</p><button class="pill4" data-weekly-restart>回到完整任務</button></div>'

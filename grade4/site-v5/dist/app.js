@@ -1,6 +1,6 @@
 const $4=k=>document.getElementById(k), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('sprout4_'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('sprout4_'+k,JSON.stringify(x));return true}catch{return false}}
 const build4='sprout4-20261222-asset-guard3'
-const candidate4='sprout4-candidate-20261223-i'
+const candidate4='sprout4-candidate-20261223-j'
 window.sproutAppBuild4=build4
 window.sproutCandidate4=candidate4
 const fruit4=['apple','pear','banana','orange','peach','grape'],key4=s=>s.toLowerCase().replace(/[^a-z]/g,'')

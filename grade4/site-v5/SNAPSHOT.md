@@ -12,14 +12,19 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-i`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-j`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
 new page's unconfirmed message with its own fingerprint. This identifies the runnable files; it does
 not prove that the restricted family
-trial Site has been updated or passed device testing. `plus.js?v=10` and `app.js?v=20` separate
+trial Site has been updated or passed device testing. `plus.js?v=11` and `app.js?v=21` separate
 this candidate from prior cached assets.
+
+Candidate j discards an older failed pending set only when an explicit new review has already read a
+different confirmed revision for that same question. The independently corrected current wrong can
+then be removed once. A wrong saved after review starts still changes the revision and remains
+protected, while ambiguous writes with the same revision keep their retry safeguards.
 
 Candidate i refreshes a wrong answer's persistent revision only when the learner explicitly starts
 a new review. A newer wrong saved before that review can therefore be corrected once, while an

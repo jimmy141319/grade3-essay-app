@@ -209,4 +209,19 @@ run('newer cross-tab wrong after review starts survives the older review answer'
  b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));choose(b,'顏色改變');b.back();const newerRevision=storage.get(revision);assert.notEqual(newerRevision,seenRevision)
  choose(a,'橡皮筋振動');a.click('#step4');assert.equal(storage.get(key),JSON.stringify({id}));assert.equal(storage.get(revision),newerRevision);assert.match(a.zone().textContent,/還有 1 題/);assert.equal(logEntries(storage).length,0)
 });
-console.log('TOTAL',passed,'/ 21');
+run('new explicit review discards an older failed set after another page confirmed the same wrong',()=>{
+ const cases=[
+  ['聲音挑戰 ›','顏色改變','橡皮筋振動',false,'weekly-science-sound-source'],
+  ['數學加練 ›','8/11','11/8',false,'weekly-math-fractions-improper'],
+  ['玩具聽力 ›','紅色機器人','藍色機器人',true,'weekly-english-toys-blue-robot']
+ ]
+ for(const [entry,wrong,right,listening,id] of cases){
+  const storage=new Map(),a=session(base,storage,.05,{date:start}),b=session(base,storage,.05,{date:start}),als=a.context.localStorage,set=als.setItem,key=weeklyPrefix+id,revision='g4Weekly.pending-revision.v1.'+id
+  als.setItem=(k,v)=>{if(k===key)throw Error('one page main write refused');return set(k,v)}
+  a.button('button',entry,a.get('#lessonsNow'));if(listening)audioComplete(a,0);choose(a,wrong);assert.match(a.get('#msg4').textContent,/尚未儲存/);a.back();als.setItem=set
+  b.button('button',entry,b.get('#lessonsNow'));if(listening)audioComplete(b,0);choose(b,wrong);b.back();const confirmedRevision=storage.get(revision);assert.equal(storage.get(key),JSON.stringify({id}))
+  a.button('button',entry,a.get('#lessonsNow'));a.click('#weeklyReview4');if(listening)audioComplete(a,0);choose(a,right);a.click('#step4')
+  assert(!storage.has(key));assert(!storage.has(revision));assert.notEqual(confirmedRevision,undefined);assert.match(a.zone().textContent,/全部獨立答對/);assert.doesNotMatch(a.zone().textContent,/移除尚未確認/);assert.equal(logEntries(storage).length,0)
+ }
+});
+console.log('TOTAL',passed,'/ 22');
