@@ -145,4 +145,17 @@ run('independent correct answer cancels a failed pending wrong write before retr
   v.click('#homeSaveRetry4');assert(!storage.has(weeklyPrefix+id));assert.equal(weeklyKeys(storage).length,0);assert.doesNotMatch(v.doc.textContent,/當週錯題尚未儲存|錯題移除尚未確認/)
  }
 });
-console.log('TOTAL',passed,'/ 14');
+run('successful weekly write with one failed readback is removed after later independent correct without touching newer cross-tab wrongs',()=>{
+ const cases=[
+  ['聲音挑戰 ›','顏色改變','橡皮筋振動',false,'weekly-science-sound-source'],
+  ['數學加練 ›','8/11','11/8',false,'weekly-math-fractions-improper'],
+  ['玩具聽力 ›','紅色機器人','藍色機器人',true,'weekly-english-toys-blue-robot']
+ ]
+ for(const [entry,wrong,right,listening,id] of cases){
+  const storage=new Map(),v=session(base,storage,.05,{date:start}),ls=v.context.localStorage,set=ls.setItem,get=ls.getItem,key=weeklyPrefix+id;let failRead=false
+  ls.setItem=(k,val)=>{set(k,val);if(k===key)failRead=true};ls.getItem=k=>{if(k===key&&failRead){failRead=false;throw Error('readback refused')}return get(k)}
+  v.button('button',entry,v.get('#lessonsNow'));if(listening)audioComplete(v,0);choose(v,wrong);assert(storage.has(key));assert.match(v.zone().textContent,/尚未儲存/);v.back()
+  ls.setItem=set;ls.getItem=get;v.button('button',entry,v.get('#lessonsNow'));if(listening)audioComplete(v,0);choose(v,right);v.back();v.click('#homeSaveRetry4');assert(!storage.has(key));assert.equal(weeklyKeys(storage).length,0)
+ }
+});
+console.log('TOTAL',passed,'/ 15');

@@ -12,13 +12,20 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-e`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-f`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
 new page's unconfirmed message with its own fingerprint. `app.js?v=14` separates this fix from the
 previous cache keys. This identifies the runnable files; it does not prove that the restricted family
 trial Site has been updated or passed device testing.
+
+Candidate f fixes the successful-write/readback-failure edge case found by independent QA. A short-
+lived ownership marker now distinguishes this tab's actually persisted weekly wrong answer from a
+newer wrong answer written by another tab. If the learner later answers independently correctly,
+retry removes only the confirmed record owned by the failed readback; a newer cross-tab record and
+malformed data remain untouched. The stored wrong-answer record keeps its existing exact schema.
+`plus.js?v=7` and `app.js?v=17` separate this fix from candidate e.
 
 Candidate e fixes the pending-write edge case found by independent QA. If a weekly wrong-answer
 write was refused and the learner later answers that same item independently correctly, the stale
