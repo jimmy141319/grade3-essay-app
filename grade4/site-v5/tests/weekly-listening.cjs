@@ -196,4 +196,17 @@ run('ordinary failed removal never deletes a later confirmed wrong from another 
  const b=session(base,storage,.05,{date:start});b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));choose(b,'顏色改變');b.back();assert.notEqual(storage.get(revision),oldRevision)
  a.click('#homeSaveRetry4');assert.equal(storage.get(key),JSON.stringify({id}));const reopened=session(base,storage,.05,{date:start});reopened.button('button','聲音挑戰 ›',reopened.get('#lessonsNow'));assert.match(reopened.get('#weeklyReview4').textContent,/1/)
 });
-console.log('TOTAL',passed,'/ 19');
+run('fresh review captures the latest cross-tab revision and removes it after one independent answer',()=>{
+ const storage=new Map(),a=session(base,storage,.05,{date:start}),b=session(base,storage,.05,{date:start}),id='weekly-science-sound-source',key=weeklyPrefix+id,revision='g4Weekly.pending-revision.v1.'+id
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'顏色改變');a.back();const oldRevision=storage.get(revision)
+ b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));choose(b,'顏色改變');b.back();assert.notEqual(storage.get(revision),oldRevision)
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));a.click('#weeklyReview4');choose(a,'橡皮筋振動');a.click('#step4')
+ assert(!storage.has(key));assert(!storage.has(revision));assert.match(a.zone().textContent,/全部獨立答對/);assert.equal(logEntries(storage).length,0)
+});
+run('newer cross-tab wrong after review starts survives the older review answer',()=>{
+ const storage=new Map(),a=session(base,storage,.05,{date:start}),b=session(base,storage,.05,{date:start}),id='weekly-science-sound-source',key=weeklyPrefix+id,revision='g4Weekly.pending-revision.v1.'+id
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'顏色改變');a.back();a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));a.click('#weeklyReview4');const seenRevision=storage.get(revision)
+ b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));choose(b,'顏色改變');b.back();const newerRevision=storage.get(revision);assert.notEqual(newerRevision,seenRevision)
+ choose(a,'橡皮筋振動');a.click('#step4');assert.equal(storage.get(key),JSON.stringify({id}));assert.equal(storage.get(revision),newerRevision);assert.match(a.zone().textContent,/還有 1 題/);assert.equal(logEntries(storage).length,0)
+});
+console.log('TOTAL',passed,'/ 21');

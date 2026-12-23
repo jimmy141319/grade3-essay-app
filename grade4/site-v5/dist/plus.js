@@ -50,9 +50,9 @@ function weeklyClearOwner4(op){
 function weeklyClearRevision4(op){
  try{const key=weeklyRevisionKey4(op.id);if(localStorage.getItem(key)===op.token)localStorage.removeItem(key)}catch{}
 }
-function weeklyStored4(book,item){
+function weeklyStored4(book,item,refresh=false){
  const id=weeklyId4(book,item);if(!id)return false
- try{const raw=localStorage.getItem(weeklyKey4(id));if(raw===null){weeklyWrongSeen4.delete(id);return false}const rec=JSON.parse(raw);if(rec?.id!==id){weeklyWrongReadError4=true;return false}if(!weeklyWrongSeen4.has(id))weeklyWrongSeen4.set(id,localStorage.getItem(weeklyRevisionKey4(id)));return true}catch{weeklyWrongReadError4=true;return false}
+ try{const raw=localStorage.getItem(weeklyKey4(id));if(raw===null){weeklyWrongSeen4.delete(id);return false}const rec=JSON.parse(raw);if(rec?.id!==id){weeklyWrongReadError4=true;return false}if(refresh||!weeklyWrongSeen4.has(id))weeklyWrongSeen4.set(id,localStorage.getItem(weeklyRevisionKey4(id)));return true}catch{weeklyWrongReadError4=true;return false}
 }
 function weeklyRemember4(book,item){
  const id=weeklyId4(book,item);if(!id)return true
@@ -106,6 +106,7 @@ function weeklyWrongNotice4(){
  return (weeklyWrongReadError4?'有當週錯題資料無法辨識，未改動原資料。':'')+(add?'有 '+add+' 題當週錯題尚未儲存，重開可能無法複習。':'')+(remove?'有 '+remove+' 題已獨立答對，但錯題移除尚未確認。':'')
 }
 const weeklyWrongItems4=book=>book?.[4]?.filter(item=>weeklyStored4(book,item))||[]
+const weeklyReviewItems4=book=>book?.[4]?.filter(item=>weeklyStored4(book,item,true))||[]
 function weeklyReviewEnd4(root,book,restart){
  const remain=weeklyWrongItems4(book).length
  root.innerHTML='<div class="end4"><div style="font-size:42px">🧠</div><h1>錯題複習完成</h1><p role="status">'+(remain?'還有 '+remain+' 題需要再獨立答對。':'這組錯題已全部獨立答對。')+weeklyWrongNotice4()+'</p><button class="pill4" data-weekly-restart>回到完整任務</button></div>'
@@ -129,7 +130,7 @@ function weeklyListening4(root,finish,book){
   const wrongs=review?[]:weeklyWrongItems4(book)
   root.innerHTML='<article><small>'+(review?'錯題聽力':'聽力任務')+'　'+(step+1)+' / '+qs.length+'</small><h2>'+book[1]+' '+book[2]+'</h2>'+(wrongs.length?'<button id="weeklyReview4">錯題複習（'+wrongs.length+'）</button>':'')+'<div class="cue" id="cue4">先聽完，再選答案。沒有聽到聲音，可以改做閱讀或跳過（不計聽力星星）。</div><div id="tools4"><button id="say4">▶ 播放英文</button><button id="read4">看文字（不計聽力）</button><button id="skip4">跳過（不計分）</button></div><h3>'+q+'</h3><div id="choices4"></div><p id="msg4" role="status"></p><button id="tip4" disabled>🔍 找線索（不計聽力星星）</button><button id="step4" hidden>'+(step===qs.length-1?(review?'完成錯題複習':'看本次結果'):'下一個線索 →')+'</button></article>'
   const cue=$4('cue4'),msg=$4('msg4'),say=$4('say4'),readText=$4('read4'),skip=$4('skip4'),tip=$4('tip4'),next=$4('step4'),choices=$4('choices4'),reviewButton=root.querySelector('#weeklyReview4')
-  if(reviewButton)reviewButton.onclick=()=>{reviewQs=weeklyWrongItems4(book);if(!reviewQs.length)return;review=true;step=earned=assisted=skipped=0;render()}
+  if(reviewButton)reviewButton.onclick=()=>{reviewQs=weeklyReviewItems4(book);if(!reviewQs.length)return;review=true;step=earned=assisted=skipped=0;render()}
   const active=()=>root.isConnected&&step===current&&!done
   const buttons=[]
   function unlock(){
@@ -211,7 +212,7 @@ function challenge4(root,finish,sub,book){
  const wrongs=review?[]:weeklyWrongItems4(book)
  root.innerHTML='<article><small>'+(review?'錯題複習':'進階挑戰')+'　'+(step+1)+' / '+qs.length+'</small><h2>'+c[1]+' '+c[2]+'</h2>'+(wrongs.length?'<button id="weeklyReview4">錯題複習（'+wrongs.length+'）</button>':'')+'<div class="cue">'+(revealAfter?'先選出正確問句。':ctx||c[3])+'</div><div id="tools4"></div><h3>'+q+'</h3><div id="choices4"></div><p id="msg4" role="status"></p><button id="tip4">🔍 找線索</button><button id="step4" hidden>'+(step===qs.length-1?(review?'完成錯題複習':'領取探險星星'):'下一個線索 →')+'</button></article>'
  const reviewButton=root.querySelector('#weeklyReview4')
- if(reviewButton)reviewButton.onclick=()=>{reviewQs=weeklyWrongItems4(book);if(!reviewQs.length)return;review=true;step=0;miss=[];support=[];render()}
+ if(reviewButton)reviewButton.onclick=()=>{reviewQs=weeklyReviewItems4(book);if(!reviewQs.length)return;review=true;step=0;miss=[];support=[];render()}
  if(book&&en){
  $4('tools4').innerHTML='<button id="say4"'+(revealAfter?' hidden':'')+'>▶ 聽英文</button><p id="voice4" role="status" hidden></p>'
  const say=$4('say4'),voice=$4('voice4'),next=$4('step4')

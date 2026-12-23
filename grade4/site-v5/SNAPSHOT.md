@@ -12,14 +12,19 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-h`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-i`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
 new page's unconfirmed message with its own fingerprint. This identifies the runnable files; it does
 not prove that the restricted family
-trial Site has been updated or passed device testing. `plus.js?v=9` and `app.js?v=19` separate
+trial Site has been updated or passed device testing. `plus.js?v=10` and `app.js?v=20` separate
 this candidate from prior cached assets.
+
+Candidate i refreshes a wrong answer's persistent revision only when the learner explicitly starts
+a new review. A newer wrong saved before that review can therefore be corrected once, while an
+answer saved by another page after the review starts remains protected from the older page. The
+record still uses the exact `{id}` schema, and delayed retry safeguards from candidate h remain.
 
 Candidate h keeps a small persistent per-question revision beside the unchanged `{id}` wrong-answer
 record. A page remembers the revision it actually saw, so a delayed correction removes only that
