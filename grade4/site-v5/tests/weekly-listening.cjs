@@ -132,4 +132,17 @@ run('wrong or hinted answer during weekly review stays in review and never creat
 run('failed weekly wrong write is visible and retryable from existing home save control',()=>{
  const storage=new Map(),options={denyAll:true,date:start},v=session(base,storage,.05,options);v.button('button','聲音挑戰 ›',v.get('#lessonsNow'));choose(v,'顏色改變');assert.match(v.zone().textContent,/當週錯題尚未儲存/);v.back();assert.match(v.doc.textContent,/當週錯題尚未儲存/);options.denyAll=false;v.click('#homeSaveRetry4');assert.equal(weeklyKeys(storage).length,1);assert.doesNotMatch(v.doc.textContent,/當週錯題尚未儲存/);assert.equal(logEntries(storage).length,0)
 });
-console.log('TOTAL',passed,'/ 13');
+run('independent correct answer cancels a failed pending wrong write before retry for natural, math and listening',()=>{
+ const cases=[
+  ['聲音挑戰 ›','顏色改變','橡皮筋振動',false,'weekly-science-sound-source'],
+  ['數學加練 ›','8/11','11/8',false,'weekly-math-fractions-improper'],
+  ['玩具聽力 ›','紅色機器人','藍色機器人',true,'weekly-english-toys-blue-robot']
+ ]
+ for(const [entry,wrong,right,listening,id] of cases){
+  const storage=new Map(),options={denyAll:true,date:start},v=session(base,storage,.05,options)
+  v.button('button',entry,v.get('#lessonsNow'));if(listening)audioComplete(v,0);choose(v,wrong);assert.match(v.zone().textContent,/當週錯題尚未儲存/);assert(!storage.has(weeklyPrefix+id));v.back()
+  options.denyAll=false;v.button('button',entry,v.get('#lessonsNow'));if(listening)audioComplete(v,0);choose(v,right);assert.doesNotMatch(v.zone().textContent,/當週錯題尚未儲存/);assert.match(v.zone().textContent,/錯題移除尚未確認/);v.back()
+  v.click('#homeSaveRetry4');assert(!storage.has(weeklyPrefix+id));assert.equal(weeklyKeys(storage).length,0);assert.doesNotMatch(v.doc.textContent,/當週錯題尚未儲存|錯題移除尚未確認/)
+ }
+});
+console.log('TOTAL',passed,'/ 14');

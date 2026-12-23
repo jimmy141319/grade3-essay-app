@@ -42,6 +42,11 @@ function weeklyRemove4(book,item){
  const op={type:'remove',id};weeklyWrongPending4.set(id,op)
  try{const key=weeklyKey4(id),raw=localStorage.getItem(key);if(raw!==null&&JSON.parse(raw)?.id!==id)return false;localStorage.removeItem(key);if(localStorage.getItem(key)!==null)return false;weeklyWrongPending4.delete(id);return true}catch{return false}
 }
+function weeklyResolveCorrect4(book,item){
+ const id=weeklyId4(book,item);if(!id)return true
+ if(weeklyWrongPending4.get(id)?.type==='set'){weeklyWrongPending4.set(id,{type:'cancel',id});return true}
+ return weeklyStored4(book,item)?weeklyRemove4(book,item):true
+}
 function retryWeeklyWrong4(){
  for(const op of [...weeklyWrongPending4.values()])try{
   const key=weeklyKey4(op.id),old=localStorage.getItem(key)
@@ -49,6 +54,8 @@ function retryWeeklyWrong4(){
    if(old!==null&&JSON.parse(old)?.id!==op.id)continue
    if(old===null)localStorage.setItem(key,op.value)
    if(localStorage.getItem(key)===op.value)weeklyWrongPending4.delete(op.id)
+  }else if(op.type==='cancel'){
+   if(old===null)weeklyWrongPending4.delete(op.id)
   }else{
    if(old!==null&&JSON.parse(old)?.id!==op.id)continue
    localStorage.removeItem(key);if(localStorage.getItem(key)===null)weeklyWrongPending4.delete(op.id)
@@ -98,7 +105,7 @@ function weeklyListening4(root,finish,book){
    cue.textContent=ctx
    if(isSkip){skipped++;msg.textContent='已跳過（不計分）。正確答案：'+opts[ans]+'。'+why}
    else if(helped){assisted++;msg.textContent='練習答對了！本題使用閱讀或提示，不計聽力星星。'+why}
-   else{earned++;if(weeklyStored4(book,item))weeklyRemove4(book,item);msg.textContent='獨立聽力答對了！'+why}
+   else{earned++;weeklyResolveCorrect4(book,item);msg.textContent='獨立聽力答對了！'+why}
    msg.textContent+=weeklyWrongNotice4()
    next.hidden=false;next.scrollIntoView({block:'nearest'})
   }
@@ -206,7 +213,7 @@ function challenge4(root,finish,sub,book){
  const order=[0,1,2];for(let j=2;j;j--){let k=Math.floor(Math.random()*(j+1));[order[k],order[j]]=[order[j],order[k]]}
  for(let i of order){let b=document.createElement('button');b.textContent=opts[i];$4('choices4').append(b)
  b.onclick=()=>{if(i!==ans){miss[step]=true;weeklyRemember4(book,item);b.disabled=true;b.style.background='#ffded2';give();return}
- if(!miss[step]&&!support[step]&&weeklyStored4(book,item))weeklyRemove4(book,item)
+ if(!miss[step]&&!support[step])weeklyResolveCorrect4(book,item)
  Array.from($4('choices4').children).forEach(t=>t.disabled=true);b.style.background='#bcebc8';$4('tip4').hidden=true;$4('msg4').textContent='答對了！'+why+weeklyWrongNotice4();$4('step4').hidden=false;if(revealAfter){root.querySelector('.cue').textContent=ctx;$4('say4').hidden=false}$4('step4').scrollIntoView({block:'nearest'})}}
  $4('step4').onclick=()=>{stop();if(++step===qs.length){if(review)return weeklyReviewEnd4(root,book,()=>{review=false;reviewQs=[];step=0;miss=[];support=[];render()});const first=qs.length-miss.filter(Boolean).length;finish(3,c[2]+'（首次答對 '+first+'/'+qs.length+'，使用提示 '+support.filter(Boolean).length+' 題）');return}render()};scrollTo(0,0)
  }

@@ -12,13 +12,20 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-d`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-e`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
 new page's unconfirmed message with its own fingerprint. `app.js?v=14` separates this fix from the
 previous cache keys. This identifies the runnable files; it does not prove that the restricted family
 trial Site has been updated or passed device testing.
+
+Candidate e fixes the pending-write edge case found by independent QA. If a weekly wrong-answer
+write was refused and the learner later answers that same item independently correctly, the stale
+pending set is now cancelled before retry. Retrying storage can no longer resurrect that already
+resolved wrong answer. Wrong-then-correct, hint and skip paths still retain the item for later review,
+and malformed stored records remain untouched. `plus.js?v=6` and `app.js?v=16` separate this fix from
+candidate d.
 
 Candidate d adds stable IDs and browser-local wrong-answer review for the selected week's natural
 science, mathematics and listening shortcuts. A wrong answer is saved immediately, remains tied to
