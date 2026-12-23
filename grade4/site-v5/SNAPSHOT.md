@@ -12,13 +12,21 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-f`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-g`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
-new page's unconfirmed message with its own fingerprint. `app.js?v=14` separates this fix from the
-previous cache keys. This identifies the runnable files; it does not prove that the restricted family
-trial Site has been updated or passed device testing.
+new page's unconfirmed message with its own fingerprint. This identifies the runnable files; it does
+not prove that the restricted family
+trial Site has been updated or passed device testing. `plus.js?v=8` and `app.js?v=18` separate
+this candidate from prior cached assets.
+
+Candidate g fixes both ownership-marker storage boundaries found by independent QA. A per-answer
+revision fence is confirmed before the existing weekly wrong-answer record is accepted. A transient
+owner read stays retryable, while a newer answer from another tab changes the fence before an old tab
+can remove anything. If the owner marker itself cannot be written, the learner sees the existing
+unsaved warning and the old tab cannot delete the newer wrong answer. The stored wrong-answer record
+retains the existing exact `{id}` schema; no prior question IDs or family data are changed.
 
 Candidate f fixes the successful-write/readback-failure edge case found by independent QA. A short-
 lived ownership marker now distinguishes this tab's actually persisted weekly wrong answer from a

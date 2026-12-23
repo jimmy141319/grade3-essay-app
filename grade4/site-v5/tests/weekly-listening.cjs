@@ -158,4 +158,30 @@ run('successful weekly write with one failed readback is removed after later ind
   ls.setItem=set;ls.getItem=get;v.button('button',entry,v.get('#lessonsNow'));if(listening)audioComplete(v,0);choose(v,right);v.back();v.click('#homeSaveRetry4');assert(!storage.has(key));assert.equal(weeklyKeys(storage).length,0)
  }
 });
-console.log('TOTAL',passed,'/ 15');
+run('temporary owner read failure remains retryable and removes only the original wrong answer',()=>{
+ const storage=new Map(),v=session(base,storage,.05,{date:start}),ls=v.context.localStorage,set=ls.setItem,get=ls.getItem
+ const id='weekly-science-sound-source',key=weeklyPrefix+id,owner='g4Weekly.pending-owner.v1.'+id
+ let failRead=false
+ ls.setItem=(k,val)=>{set(k,val);if(k===key)failRead=true}
+ ls.getItem=k=>{if(k===key&&failRead){failRead=false;throw Error('wrong readback refused')}return get(k)}
+ v.button('button','聲音挑戰 ›',v.get('#lessonsNow'));choose(v,'顏色改變');v.back();ls.setItem=set;ls.getItem=get
+ v.button('button','聲音挑戰 ›',v.get('#lessonsNow'));let failOwner=true
+ ls.getItem=k=>{if(k===owner&&failOwner){failOwner=false;throw Error('owner read refused')}return get(k)}
+ choose(v,'橡皮筋振動');v.back();ls.getItem=get;v.click('#homeSaveRetry4')
+ assert(!storage.has(key));assert.equal(weeklyKeys(storage).length,0);assert.doesNotMatch(v.doc.textContent,/錯題移除尚未確認/)
+});
+run('failed newer owner marker keeps the newer cross-tab wrong answer and warns that save is pending',()=>{
+ const storage=new Map(),a=session(base,storage,.05,{date:start}),als=a.context.localStorage,setA=als.setItem,getA=als.getItem
+ const id='weekly-science-sound-source',key=weeklyPrefix+id,owner='g4Weekly.pending-owner.v1.'+id
+ let failRead=false
+ als.setItem=(k,val)=>{setA(k,val);if(k===key)failRead=true}
+ als.getItem=k=>{if(k===key&&failRead){failRead=false;throw Error('wrong readback refused')}return getA(k)}
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'顏色改變');a.back();als.setItem=setA;als.getItem=getA
+ a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'橡皮筋振動');a.back()
+ const b=session(base,storage,.05,{date:start}),bls=b.context.localStorage,setB=bls.setItem
+ bls.setItem=(k,val)=>{if(k===owner)throw Error('owner write refused');return setB(k,val)}
+ b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));choose(b,'顏色改變')
+ assert.match(b.get('#msg4').textContent,/尚未儲存/);b.back();bls.setItem=setB;a.click('#homeSaveRetry4')
+ assert.equal(storage.get(key),JSON.stringify({id}));const reopened=session(base,storage,.05,{date:start});reopened.button('button','聲音挑戰 ›',reopened.get('#lessonsNow'));assert.match(reopened.get('#weeklyReview4').textContent,/1/)
+});
+console.log('TOTAL',passed,'/ 17');
