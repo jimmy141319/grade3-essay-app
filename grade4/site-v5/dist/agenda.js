@@ -4,13 +4,13 @@ klPlans['八堵國小']='https://badps.kl.edu.tw/家長專區/八堵國小115學
 const subjects=['國語','數學','自然','社會','藝術','健體','綜合','英語']
 const ls='隆聖國小'
 weekly[ls]=Object.fromEntries(lsWeeks.map((r,k)=>[k+1,[118+Math.floor(k/2),...r.slice(0,8)]]))
-const pairs=[['聲音從哪裡來？','橡皮筋琴弦被撥動，發出嗡嗡聲。',['聲音是怎麼產生的？','橡皮筋振動','顏色改變','空氣消失','看琴弦來回移動。','物體振動能產生聲音。'],['用手輕按琴弦，使它停止振動，會怎樣？','琴弦的聲音停了','聲音更大','音調一直變高','手按住後琴弦還在動嗎？','振動停止，這條弦就不再發聲。'],['隔著一段距離，同學為什麼聽得到？','空氣傳遞振動','光把聲音帶過去','聲音只能透過手傳遞','聲音需要介質。','琴弦帶動周圍的空氣振動，傳到耳朵。']],
-['電池與燈泡','用電池、導線和小燈泡，想一想電流可以怎麼走。',['哪一種情況燈泡才有可能亮？','形成完整通路','導線中間斷開','只接電池一端','找出能繞一圈的路。','通路讓電流能經過燈泡。'],['兩顆燈泡串聯，取下一顆，另一顆呢？','熄滅','更亮','亮度不變','串聯只有一條路。','唯一的路斷開，另一顆也無法發亮。'],['兩顆燈泡各接在並聯支路，取下一顆呢？','另一顆仍能亮','一定全熄滅','電池立刻沒電','看看另一條支路。','另一條支路仍是完整通路。']]]
-const science=k=>['自然','🔬',...pairs[k].slice(0,2),pairs[k].slice(2).map(([q,a,b,c,h,w])=>[q,[a,b,c],0,h,w])]
+const pairs=[['聲音從哪裡來？','橡皮筋琴弦被撥動，發出嗡嗡聲。',['聲音是怎麼產生的？','橡皮筋振動','顏色改變','空氣消失','看琴弦來回移動。','物體振動能產生聲音。','weekly-science-sound-source'],['用手輕按琴弦，使它停止振動，會怎樣？','琴弦的聲音停了','聲音更大','音調一直變高','手按住後琴弦還在動嗎？','振動停止，這條弦就不再發聲。','weekly-science-sound-stop'],['隔著一段距離，同學為什麼聽得到？','空氣傳遞振動','光把聲音帶過去','聲音只能透過手傳遞','聲音需要介質。','琴弦帶動周圍的空氣振動，傳到耳朵。','weekly-science-sound-air']],
+['電池與燈泡','用電池、導線和小燈泡，想一想電流可以怎麼走。',['哪一種情況燈泡才有可能亮？','形成完整通路','導線中間斷開','只接電池一端','找出能繞一圈的路。','通路讓電流能經過燈泡。','weekly-science-circuit-complete'],['兩顆燈泡串聯，取下一顆，另一顆呢？','熄滅','更亮','亮度不變','串聯只有一條路。','唯一的路斷開，另一顆也無法發亮。','weekly-science-circuit-series'],['兩顆燈泡各接在並聯支路，取下一顆呢？','另一顆仍能亮','一定全熄滅','電池立刻沒電','看看另一條支路。','另一條支路仍是完整通路。','weekly-science-circuit-parallel']]]
+const science=k=>['自然','🔬',...pairs[k].slice(0,2),pairs[k].slice(2).map(([q,a,b,c,h,w,id])=>[q,[a,b,c],0,h,w,'',{id}]),{id:'weekly-science-'+(k?'circuit':'sound')}]
 const english=['英文','🧸','玩具店找線索','',[
- ['哪個是女孩要的玩具？',['藍色機器人','紅色機器人','藍色風箏'],0,'先找 robot，再找顏色。','blue 是藍色，robot 是機器人。','I want the blue robot, not the red one.'],
- ['小龍把球放在哪裡？',['椅子下面','桌上','盒子裡'],0,'聽 under 後面的字。','under the chair 表示在椅子下。','My doll is in the box. My ball is under the chair.'],
- ['小龍想借什麼？',['黃色風箏','綠色風箏','黃色球'],0,'注意第二句。','第一句先說明已有的物品，第二句才是請求。','I have a green kite. Can I borrow your yellow kite?']],{mode:'listening'}]
+ ['哪個是女孩要的玩具？',['藍色機器人','紅色機器人','藍色風箏'],0,'先找 robot，再找顏色。','blue 是藍色，robot 是機器人。','I want the blue robot, not the red one.',{id:'weekly-english-toys-blue-robot'}],
+ ['小龍把球放在哪裡？',['椅子下面','桌上','盒子裡'],0,'聽 under 後面的字。','under the chair 表示在椅子下。','My doll is in the box. My ball is under the chair.',{id:'weekly-english-toys-ball-under-chair'}],
+ ['小龍想借什麼？',['黃色風箏','綠色風箏','黃色球'],0,'注意第二句。','第一句先說明已有的物品，第二句才是請求。','I have a green kite. Can I borrow your yellow kite?',{id:'weekly-english-toys-yellow-kite'}]],{mode:'listening',id:'weekly-english-toys'}]
 function practice(i,t){
  if(!t)return
  if(i===2){

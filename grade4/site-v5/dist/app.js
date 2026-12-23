@@ -1,6 +1,6 @@
 const $4=k=>document.getElementById(k), read=(k,d)=>{try{return JSON.parse(localStorage.getItem('sprout4_'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('sprout4_'+k,JSON.stringify(x));return true}catch{return false}}
 const build4='sprout4-20261222-asset-guard3'
-const candidate4='sprout4-candidate-20261223-c'
+const candidate4='sprout4-candidate-20261223-d'
 window.sproutAppBuild4=build4
 window.sproutCandidate4=candidate4
 const fruit4=['apple','pear','banana','orange','peach','grape'],key4=s=>s.toLowerCase().replace(/[^a-z]/g,'')
@@ -152,7 +152,7 @@ function flushLog4(){
 function savedScore4(){return logUnread4?'⭐ 紀錄待讀取':'⭐ '+total()}
 function saveStatus4(prefix,result=false){
  const waiting=pending4.length,stars=pending4.reduce((n,r)=>n+r.record.stars,0),notice=$4(prefix+'Save4'),message=$4(prefix+'SaveText4'),retry=$4(prefix+'SaveRetry4')
- const mathPending=(window.mathWrongNotice4?.()||'')+(window.notebookWrongNotice4?.()||'')
+ const mathPending=(window.mathWrongNotice4?.()||'')+(window.notebookWrongNotice4?.()||'')+(window.weeklyWrongNotice4?.()||'')
  notice.hidden=!result&&!waiting&&!logUnread4&&!mathPending
  message.textContent=(logUnread4?'無法讀取原有學習紀錄，未覆寫原資料。':'')+(waiting?'有 '+waiting+' 次任務、'+stars+' 顆星尚未儲存，暫未計入學習紀錄；關閉或重開可能遺失。':'')+(!waiting&&!logUnread4&&result?(mathPending?'星星與任務紀錄已儲存。':'學習紀錄已儲存。'):'')+mathPending
  retry.hidden=!waiting&&!logUnread4&&!mathPending
@@ -211,7 +211,7 @@ function showCandidate4(){
  info.textContent=matched?'候選識別：'+candidate4:'版本資源尚未一致；請保留本頁紀錄後重新開啟。候選識別：'+candidate4
 }
 showCandidate4()
-$4('homeSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();refreshHomeProgress4(true)}
+$4('homeSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();window.retryWeeklyWrong4?.();refreshHomeProgress4(true)}
 document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState!=='hidden')refreshHomeProgress4(true)})
 window.addEventListener?.('focus',()=>refreshHomeProgress4(true))
 window.addEventListener?.('pageshow',()=>refreshHomeProgress4(true))
@@ -224,9 +224,9 @@ $4('hub').addEventListener('click',e=>{
  let b=e.target.closest('[data-m]');if(b)open4(+b.dataset.m)
 })
 function updateGuard4(root){
- const notices=()=>[window.mathWrongNotice4?.(),window.notebookWrongNotice4?.()].filter(Boolean).join(' ')
+ const notices=()=>[window.mathWrongNotice4?.(),window.notebookWrongNotice4?.(),window.weeklyWrongNotice4?.()].filter(Boolean).join(' ')
  const waiting=()=>pending4.length>0||!!notices()
- const retry=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.()}
+ const retry=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();window.retryWeeklyWrong4?.()}
  function draw(){
   const blocked=waiting(),detail=notices()
   root.innerHTML='<div class="end4"><div style="font-size:42px">🔄</div><h1>版本更新中</h1>'+(blocked?'<p role="status">還有學習紀錄尚未確認儲存，先保留在這一頁；現在不可重新整理。'+detail+'</p><button class="pill4" data-build-save>重試儲存</button>':'<p role="status">目前沒有待存紀錄，可以重新整理後再開始。</p><button class="pill4" data-build-refresh>重新整理</button>')+'<button class="pill4" data-build-back>回探險地圖</button></div>'
@@ -246,7 +246,7 @@ function open4(id,lesson){
  window.speechSynthesis?.cancel();window.stopKid();const at=Date.now(),record={id,topic,stars,day:stamp(at)};if(detail?.listening)record.listening={...detail.listening};if(id===3&&lesson==='notebook')record.mission='classroom-notebook-v1';if(detail?.circuitMission===circuitMission4&&circuitRecord4(record))record.circuitMission=circuitMission4;pending4.push({record,value:JSON.stringify(record),at,seq:++eventSequence4,key:null});flushLog4()
  $4('zone').innerHTML='<div class="end4"><div style="font-size:42px">'+'⭐'.repeat(stars)+'</div><h1>'+(detail?.listening?'聽力練習結束':'探險成功！')+'</h1><p id="result4">今天學到什麼？試著用自己的話說給家人聽。</p><div id="resultSave4" class="saveNotice4"><p id="resultSaveText4" role="status"></p><button class="pill4" id="resultSaveRetry4">重試儲存</button></div><button class="pill4" id="back4">回探險地圖</button><button class="pill4" id="again4">再挑戰一次</button></div>'
  if(detail?.listening)$4('result4').textContent=topic+(allSkipped4(record)?'。本次聽力全部跳過，未完成任務。':!completed4(record)?'。尚有跳過的題目，本次未完成任務。':'。已完成本次練習（閱讀或提示不計獨立聽力星星）。')
- saveStatus4('result',true);$4('resultSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();saveStatus4('result',true)}
+ saveStatus4('result',true);$4('resultSaveRetry4').onclick=()=>{flushLog4();window.retryMathWrong4?.();window.retryNotebookWrong4?.();window.retryWeeklyWrong4?.();saveStatus4('result',true)}
  $4('back4').onclick=home4;$4('again4').onclick=()=>open4(id,lesson);scrollTo(0,0)}
  if(id===2&&window.sproutUnitsBuild4!==build4)return updateGuard4(root)
  if(id===3&&lesson==='notebook'){

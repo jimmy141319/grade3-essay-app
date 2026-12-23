@@ -3,12 +3,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const dist=process.argv[2]||path.join(__dirname,'../dist')
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8')
 const app=fs.readFileSync(path.join(dist,'app.js'),'utf8')
-const marker='sprout4-candidate-20261223-c'
+const marker='sprout4-candidate-20261223-d'
 
 assert.match(html,new RegExp('id="candidateStatus4" data-candidate="'+marker+'"'),'parent area must expose the expected candidate separately from the legacy target')
 assert.match(html,new RegExp('候選識別：'+marker+'（程式載入中，尚未確認）'),'old or missing app must leave an explicit unconfirmed state')
 assert.match(html,/id="buildInfo4" hidden aria-hidden="true"/,'previous app must only overwrite a hidden legacy target')
-assert.match(html,/app\.js\?v=14/,'changed app must use a new cache revision')
+assert.match(html,/app\.js\?v=15/,'changed app must use a new cache revision')
+assert.match(html,/plus\.js\?v=5/,'weekly review runtime must use a new cache revision')
+assert.match(html,/school\.js\?v=5/,'weekly math IDs must use a new cache revision')
+assert.match(html,/agenda\.js\?v=2/,'weekly science and English IDs must use a new cache revision')
 assert.match(app,new RegExp("const candidate4='"+marker+"'"),'app must own one stable candidate marker')
 assert.match(app,/window\.sproutCandidate4=candidate4/,'QA must be able to read the same marker at runtime')
 const start=app.indexOf('function showCandidate4(){'),end=app.indexOf('\nshowCandidate4()',start)

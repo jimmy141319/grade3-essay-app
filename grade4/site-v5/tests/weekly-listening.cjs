@@ -107,4 +107,29 @@ run('school choice persistence, natural and math weekly tasks keep existing flow
  a.click('#back4');a.button('button','數學加練 ›',a.get('#lessonsNow'));for(const ans of ['11/8','1 又 3/8','5/8']){choose(a,ans);a.click('#step4')}
  assert.equal(logEntries(storage).reduce((n,r)=>n+r.stars,0),6);
 });
-console.log('TOTAL',passed,'/ 8');
+const weeklyPrefix='g4Weekly.wrong.v1.'
+const weeklyKeys=s=>[...s.keys()].filter(k=>k.startsWith(weeklyPrefix))
+run('weekly natural wrong answer survives immediate reload; one-question review independently removes it without stars',()=>{
+ const storage=new Map(),a=session(base,storage,.05,{date:start});a.button('button','聲音挑戰 ›',a.get('#lessonsNow'));choose(a,'顏色改變')
+ const key=weeklyPrefix+'weekly-science-sound-source';assert.deepEqual(JSON.parse(storage.get(key)),{id:'weekly-science-sound-source'});assert.equal(logEntries(storage).length,0)
+ const b=session(base,storage,.95,{date:start});b.button('button','聲音挑戰 ›',b.get('#lessonsNow'));assert.match(b.zone().textContent,/錯題複習（1）/);b.click('#weeklyReview4');assert.match(b.zone().textContent,/聲音是怎麼產生的/);choose(b,'橡皮筋振動');b.click('#step4')
+ assert(!storage.has(key));assert.equal(weeklyKeys(storage).length,0);assert.equal(logEntries(storage).length,0);assert.match(b.zone().textContent,/全部獨立答對/)
+});
+run('weekly math stable ID returns the same fraction question after a new question is inserted before it',()=>{
+ const storage=new Map(),a=session(base,storage,.05,{date:start});a.button('button','數學加練 ›',a.get('#lessonsNow'));choose(a,'8/11')
+ const key=weeklyPrefix+'weekly-math-fractions-improper';assert(storage.has(key));assert.equal(logEntries(storage).length,0)
+ const b=session(base,storage,.95,{date:start});vm.runInContext("mathUnitsKL[8][4].unshift(['插入控制題',['A','B','C'],0,'提示','解析','',{id:'qa-insert-control'}])",b.context);b.button('button','數學加練 ›',b.get('#lessonsNow'));b.click('#weeklyReview4')
+ assert.match(b.zone().textContent,/吃了幾張餅/);assert.doesNotMatch(b.zone().textContent,/插入控制題/);choose(b,'11/8');b.click('#step4');assert(!storage.has(key));assert.equal(logEntries(storage).length,0)
+});
+run('weekly listening wrong answer survives reload; review still requires completed audio and gives no duplicate star',()=>{
+ const storage=new Map(),a=toy({},storage);audioComplete(a,0);choose(a,'紅色機器人');const key=weeklyPrefix+'weekly-english-toys-blue-robot';assert(storage.has(key));a.back()
+ const b=toy({},storage);b.click('#weeklyReview4');assert(locked(b));audioComplete(b,0);choose(b,'藍色機器人');b.click('#step4');assert(!storage.has(key));assert.equal(logEntries(storage).length,0);assert.match(b.zone().textContent,/全部獨立答對/)
+});
+run('wrong or hinted answer during weekly review stays in review and never creates task log',()=>{
+ const key=weeklyPrefix+'weekly-math-fractions-improper',storage=new Map([[key,JSON.stringify({id:'weekly-math-fractions-improper'})]]),v=session(base,storage,.05,{date:start});v.button('button','數學加練 ›',v.get('#lessonsNow'));v.click('#weeklyReview4');choose(v,'8/11');choose(v,'11/8');v.click('#step4')
+ assert(storage.has(key));assert.equal(logEntries(storage).length,0);assert.match(v.zone().textContent,/還有 1 題/)
+});
+run('failed weekly wrong write is visible and retryable from existing home save control',()=>{
+ const storage=new Map(),options={denyAll:true,date:start},v=session(base,storage,.05,options);v.button('button','聲音挑戰 ›',v.get('#lessonsNow'));choose(v,'顏色改變');assert.match(v.zone().textContent,/當週錯題尚未儲存/);v.back();assert.match(v.doc.textContent,/當週錯題尚未儲存/);options.denyAll=false;v.click('#homeSaveRetry4');assert.equal(weeklyKeys(storage).length,1);assert.doesNotMatch(v.doc.textContent,/當週錯題尚未儲存/);assert.equal(logEntries(storage).length,0)
+});
+console.log('TOTAL',passed,'/ 13');

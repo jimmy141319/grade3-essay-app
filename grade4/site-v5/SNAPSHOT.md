@@ -12,13 +12,20 @@ through 2026-12-22.
 
 Current build marker: `sprout4-20261222-asset-guard3`.
 
-Candidate fingerprint: `sprout4-candidate-20261223-c`. The parent area preloads this value as
+Candidate fingerprint: `sprout4-candidate-20261223-d`. The parent area preloads this value as
 unconfirmed and the matching runtime changes it to confirmed; same-origin QA can also read it from
 `window.sproutCandidate4`. An older page cannot crash the new app when its marker is absent. The
 visible status is separate from the hidden legacy target, so an older app can no longer replace the
 new page's unconfirmed message with its own fingerprint. `app.js?v=14` separates this fix from the
 previous cache keys. This identifies the runnable files; it does not prove that the restricted family
 trial Site has been updated or passed device testing.
+
+Candidate d adds stable IDs and browser-local wrong-answer review for the selected week's natural
+science, mathematics and listening shortcuts. A wrong answer is saved immediately, remains tied to
+the same question when questions are reordered, and is removed only after an independent correct
+answer. Review mode does not create a completion record or award stars. Failed writes and removals
+remain visible and can be retried from the existing save controls. `plus.js?v=5`, `school.js?v=5`,
+`agenda.js?v=2` and `app.js?v=15` keep this candidate separate from earlier cached assets.
 
 The 2026-12-22 P1 follow-up guards both the classroom-notebook shortcut and the normal English-unit
 entry against older, missing or non-callable English modules. Its update screen retries unconfirmed
